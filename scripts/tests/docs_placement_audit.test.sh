@@ -111,6 +111,12 @@ EOF
 - [THIRD_PARTY_NOTICES.md](../THIRD_PARTY_NOTICES.md)
 EOF
 
+  cat >"$fixture_repo/docs/README.md" <<'EOF'
+# Documentation Index
+
+- [Architecture](ARCHITECTURE.md)
+EOF
+
   cat >"$fixture_repo/docs/ARCHITECTURE.md" <<'EOF'
 # Architecture
 

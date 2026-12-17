@@ -1,7 +1,6 @@
 # Third-Party Artifacts Contract v1
 
-> Status: active — covers `THIRD_PARTY_LICENSES.md` and `THIRD_PARTY_NOTICES.md`. The license-only spec
-> `third-party-license-artifact-contract-v1.md` is superseded by this document.
+> Status: active — covers both `THIRD_PARTY_LICENSES.md` and `THIRD_PARTY_NOTICES.md`.
 
 ## Purpose
 

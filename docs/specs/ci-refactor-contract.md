@@ -1,76 +1,59 @@
-# CI Refactor Contract (Sprint 1 Tasks 1.1-1.2)
+# CI Routing Contract
 
-> Status: active successor — the project validation aggregate supersedes the
-> original direct ordinary-gate mapping; canonical entrypoints are not bypassed
-> without an explicit successor update.
+> Status: active
 
-This document freezes the post-refactor CI routing contract for:
+Canonical CI, release, and crate-publishing routing for:
 
 - `.github/workflows/ci.yml`
 - `.github/workflows/release.yml`
 - `.github/workflows/publish-crates.yml`
 
-All bootstrap and gate routing in those workflows must use the shared scripts in `scripts/ci/`.
+All bootstrap and gate execution in these workflows must route through the shared scripts under `scripts/` and
+`scripts/ci/` (enforced by `scripts/ci/ci-workflow-audit.sh`).
 
-## canonical entrypoint set
+## Canonical entrypoints
 
-| Layer | canonical entrypoint | Purpose |
+| Layer | Entrypoint | Purpose |
 | --- | --- | --- |
-| Bootstrap | `scripts/ci/ci-bootstrap.sh` | Shared bootstrap wrapper for CI/release/publish runtime setup. |
-| Project validation | `scripts/local-pre-commit.sh --mode ci` | Owns locked Node dependency installation and the ordered ordinary CI gate sequence. |
-| Gates | `scripts/ci/ci-run-gates.sh` | Internal phase dispatcher for project validation plus package/release/publish command routing. |
+| Bootstrap | `scripts/ci/ci-bootstrap.sh` | Shared runtime setup for CI, release, and publish jobs. |
+| Project validation | `scripts/local-pre-commit.sh --mode ci` | Locked `npm ci` plus ordered ordinary CI gates. |
+| Phase dispatcher | `scripts/ci/ci-run-gates.sh` | Dispatches validation phases plus package smoke, release, and publish gates. |
 
-## workflow step mapping
+## Workflow step mapping
 
 ### `.github/workflows/ci.yml` (`validate` job)
 
-| Workflow step | Route type | canonical entrypoint | Decision |
-| --- | --- | --- | --- |
-| Checkout | GitHub Action | `actions/checkout@v6` | Keep |
-| Set up Node.js | GitHub Action | `actions/setup-node@v6` | Keep |
-| Set up Rust | GitHub Action | `dtolnay/rust-toolchain@stable` | Keep |
-| Cache cargo | GitHub Action | `Swatinem/rust-cache@v2` | Keep |
-| Install cargo-nextest | GitHub Action | `taiki-e/install-action@v2` | Keep |
-| Bootstrap CI runtime | Script | `bash scripts/ci/ci-bootstrap.sh --context ci --install-codex-cli` | Canonical |
-| Validate project | Script | `bash scripts/local-pre-commit.sh --mode ci` | Canonical aggregate; runs `npm ci`, then lint, strict third-party audit, Node scraper tests, script tests, and workflow tests through `ci-run-gates.sh`. |
-| Package smoke | Script | `bash scripts/ci/ci-run-gates.sh package-smoke --skip-arch-check` | Canonical |
+| Step | Entrypoint |
+| --- | --- |
+| Checkout / Node / Rust / Cache / nextest | `actions/checkout@v7`, `actions/setup-node@v7`, `dtolnay/rust-toolchain@stable`, `Swatinem/rust-cache@v2`, `taiki-e/install-action@v2` |
+| Bootstrap CI runtime | `bash scripts/ci/ci-bootstrap.sh --context ci --install-codex-cli` |
+| Clippy unwrap/expect summary | Warn-only visibility step (`continue-on-error: true`) publishing counts to the step summary |
+| Validate project | `bash scripts/local-pre-commit.sh --mode ci` (with `GITHUB_TOKEN: ${{ github.token }}`) |
+| Package smoke | `bash scripts/ci/ci-run-gates.sh package-smoke --skip-arch-check` |
 
-### `.github/workflows/release.yml` (`package` job)
+### `.github/workflows/release.yml`
 
-| Workflow step | Route type | canonical entrypoint | Decision |
-| --- | --- | --- | --- |
-| Checkout | GitHub Action | `actions/checkout@v6` | Keep |
-| Set up Rust | GitHub Action | `dtolnay/rust-toolchain@stable` | Keep |
-| Cache cargo | GitHub Action | `Swatinem/rust-cache@v2` | Keep |
-| Bootstrap release runtime | Script | `bash scripts/ci/ci-bootstrap.sh --context release --install-codex-cli` | Canonical |
-| Run release package gates | Script | `bash scripts/ci/ci-run-gates.sh release-package --tag "$GITHUB_REF_NAME"` | Canonical |
-| Upload release assets | GitHub Action | `softprops/action-gh-release@v2` | Keep |
+| Job | Runner | Key steps / entrypoints |
+| --- | --- | --- |
+| `verify_ci` | `ubuntu-latest` | `actions/github-script@v9` verifying a green `validate` check on the tagged commit |
+| `package_workflows` | `macos-14` | `actions/checkout@v7`, Rust + cache, `brew install ripgrep`, `ci-bootstrap.sh --context release --install-codex-cli`, `ci-run-gates.sh release-package --tag "$GITHUB_REF_NAME"` (with `GITHUB_TOKEN`), `actions/upload-artifact@v7` |
+| `build_cli` | 4-target matrix | `actions/checkout@v7`, Rust + cache, `generate-third-party-artifacts.sh --write` (with `GITHUB_TOKEN`), `cross` for `aarch64-unknown-linux-gnu`, `build-standalone-cli-release-tarball.sh`, `release-standalone-cli-tarball-audit.sh`, `actions/upload-artifact@v7` |
+| `release` | `ubuntu-latest` | `actions/download-artifact@v8`, `softprops/action-gh-release@v3` |
+| `dispatch_homebrew_tap` | `ubuntu-latest` | `actions/github-script@v9` dispatching `nils-alfred-cli-release` to `sympoies/homebrew-tap` (`HOMEBREW_TAP_DISPATCH_TOKEN`) |
 
 ### `.github/workflows/publish-crates.yml` (`publish` job)
 
-| Workflow step | Route type | canonical entrypoint | Decision |
-| --- | --- | --- | --- |
-| Checkout | GitHub Action | `actions/checkout@v6` | Keep |
-| Set up Rust | GitHub Action | `dtolnay/rust-toolchain@stable` | Keep |
-| Cache cargo | GitHub Action | `Swatinem/rust-cache@v2` | Keep |
-| Bootstrap publish runtime | Script | `bash scripts/ci/ci-bootstrap.sh --context publish-crates` | Canonical |
-| Publish selected crates | Script | `bash scripts/ci/ci-run-gates.sh publish-crates --mode "$PUBLISH_MODE" --crates "$PUBLISH_CRATES" --registry "$PUBLISH_REGISTRY"` | Canonical |
+| Step | Entrypoint |
+| --- | --- |
+| Checkout / Rust / Cache | `actions/checkout@v7`, `dtolnay/rust-toolchain@stable`, `Swatinem/rust-cache@v2` |
+| Bootstrap publish runtime | `bash scripts/ci/ci-bootstrap.sh --context publish-crates` |
+| Publish selected crates | `bash scripts/ci/ci-run-gates.sh publish-crates --mode "$PUBLISH_MODE" --crates "$PUBLISH_CRATES" --registry "$PUBLISH_REGISTRY"` |
 
-## deletion matrix
+## Routing invariants
 
-| Legacy or duplicate path | Replacement canonical entrypoint | Status | Rationale |
-| --- | --- | --- | --- |
-| `ci.yml` standalone `npm ci` plus five direct ordinary `ci-run-gates.sh` steps | `local-pre-commit.sh --mode ci` | Superseded | Keeps clean-worktree setup, gate order, and failure propagation in one local/CI owner. |
-| `ci.yml` inline codex-cli install block | `ci-bootstrap.sh --context ci --install-codex-cli` | Deleted in Task 1.2 | CI/release install the host-compatible nils-cli release asset against repository-pinned SHA-256 metadata. |
-| `release.yml` inline codex-cli install block | `ci-bootstrap.sh --context release --install-codex-cli` | Deleted in Task 1.2 | Removes duplicate pin/version wiring. |
-| `publish-crates.yml` inline shell for mode/token/arg assembly | `ci-run-gates.sh publish-crates ...` | Deleted in Task 1.2 | Reuses one gate invoker instead of workflow-local branching logic. |
-| `release.yml` multi-step inline shell gate orchestration (artifact regenerate/check, pack, bundle, audit) | `ci-run-gates.sh release-package --tag ...` | Deleted in Task 1.2 | Keeps release gate order in one script entrypoint. |
-| Any workflow-local fallback branch that bypasses `ci-bootstrap.sh`/`ci-run-gates.sh` for the same gate | None (forbidden) | Marked for rejection in future drift audit (Task 1.4) | Prevents reintroducing duplicated pre-refactor gate paths. |
-
-## no legacy compatibility policy
-
-- CI routing is strict: no legacy compatibility fallback is allowed for gate execution once a gate has a canonical entrypoint.
-- New or modified ordinary validation steps must call
-  `local-pre-commit.sh --mode ci`; specialized package, release, and publish
-  steps continue to use `ci-run-gates.sh`.
-- If a prior inline branch is still required temporarily, it must be called out in this contract with explicit removal ownership.
+- Do not bypass `scripts/ci/ci-bootstrap.sh`, `scripts/local-pre-commit.sh --mode ci`, or `scripts/ci/ci-run-gates.sh`
+  with inline workflow-local fallbacks.
+- Keep `GITHUB_TOKEN: ${{ github.token }}` on every step that invokes `generate-third-party-artifacts.sh` (directly or
+  through `local-pre-commit.sh` / `ci-run-gates.sh`) so GitHub Releases lookups stay authenticated.
+- Dependabot artifact automation (`.github/workflows/dependabot-third-party-artifacts.yml` and
+  `dependabot-third-party-apply.yml`) and `cargo-deny.yml` are also audited by `scripts/ci/ci-workflow-audit.sh`.

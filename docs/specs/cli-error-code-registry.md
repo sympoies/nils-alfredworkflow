@@ -17,6 +17,9 @@ Provides stable machine error codes shared by all CLI crates using JSON envelope
 
 ## Shared Codes
 
+`NILS_COMMON_005` is emitted across crates for serialization/internal failures; `001`–`004` are reserved shared codes
+available for generic callers.
+
 | Code | Meaning | Typical exit code |
 | --- | --- | --- |
 | `NILS_COMMON_001` | invalid user input | 2 |
@@ -100,7 +103,7 @@ that promote out of these generic buckets without breaking existing consumers.
 | `NILS_TIMEZONE_002` | timezone | timezone conversion runtime failure |
 | `NILS_WEATHER_001` | weather | invalid location arguments |
 | `NILS_WEATHER_002` | weather | weather provider unavailable |
-| `NILS_WEATHER_003` | weather | geocoding failure |
+| `NILS_WEATHER_003` | weather | geocoding failure (reserved; currently mapped to `001`/`002`) |
 | `NILS_WIKI_001` | wiki | invalid user input (empty query, invalid config) |
 | `NILS_WIKI_002` | wiki | Wikipedia API runtime failure |
 | `NILS_WORKFLOW_001` | workflow | project path not found/not directory |

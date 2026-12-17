@@ -18,6 +18,7 @@ keep this file limited to project-specific boundaries and routing.
 
 Read only the references relevant to the requested change:
 
+- Full documentation map: `docs/README.md`
 - Maintenance principles and routine finish-line: `DEVELOPMENT.md`
 - Setup, build, lint, test, and coverage commands: `docs/MAINTENANCE.md`
 - External tool setup or degradation: `BINARY_DEPENDENCIES.md`

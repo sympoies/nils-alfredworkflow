@@ -14,7 +14,7 @@ Define the native Rust command contract for `google-cli` over the repo-scoped Go
 
 - Native command ownership includes:
   - `auth credentials set|list`
-  - `auth add|list|status|remove|alias|manage`
+  - `auth add|list|status|default|remove|alias|manage`
   - `gmail search|get|send|thread get|thread modify`
   - `drive ls|search|get|download|upload|mkdir|update|rename|move|copy|trash|untrash`
   - `calendar calendars list`, `calendar events list|get|create|update|delete|respond`
@@ -82,11 +82,8 @@ Native account targeting order for auth-adjacent commands:
 
 ## Service behavior contract
 
-- `gmail`, `drive`, and `calendar` commands execute through native client modules owned by this crate.
-- Generated API clients are the primary transport path.
-- `reqwest` is an allowed fallback path when generated coverage is incomplete for a command edge case.
-- `calendar` uses the blocking `reqwest` path against the Calendar v3 REST endpoints, matching how the existing `gmail`
-  and `drive` client modules are actually implemented today.
+- `gmail`, `drive`, `calendar`, and `auth` execute through native client modules owned by `crates/google-cli` using
+  `reqwest::blocking` directly against Google REST endpoints.
 
 ## Requested OAuth scopes
 
@@ -108,7 +105,8 @@ purpose CLI verbs do not enforce a caller's folder or audience boundary.
 
 ## Calendar service contract
 
-Command IDs are `google.calendar.calendars.list` and `google.calendar.events.{list,get,create,delete}`.
+Command IDs are `google.calendar.calendars.list` and
+`google.calendar.events.{list,get,create,update,delete,respond}`.
 
 - `--calendar-id` is required for every `events` command. The crate does not resolve calendar aliases, own a default
   calendar, or know about any caller-side grouping; a consumer that maps its own identifiers to calendars owns that
@@ -139,5 +137,4 @@ Command IDs are `google.calendar.calendars.list` and `google.calendar.events.{li
 
 ## Compatibility notes
 
-- This contract replaces wrapper pass-through ownership language for future implementation work.
-- Sprint 1 freezes behavior definitions; implementation arrives incrementally in later sprints.
+- `google-cli` is fully native; no external wrapper CLI is invoked at runtime.

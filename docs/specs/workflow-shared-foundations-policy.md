@@ -44,7 +44,7 @@
 
 ### Steam domain mechanics that must stay local
 
-- Steam `storesearch` and `appdetails` endpoint selection/parameter mapping.
+- Steam `search-suggestions`, `storesearch`, and `featuredcategories` endpoint selection and parameter mapping.
 - Steam region and language semantics (for example `cc` behavior) and user-facing domain copy.
 - Steam-specific ranking, subtitle wording, and provider error interpretation.
 

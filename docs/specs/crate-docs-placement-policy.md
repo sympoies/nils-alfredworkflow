@@ -2,98 +2,49 @@
 
 > Status: active
 
-## Scope
+Enforced by `scripts/docs-placement-audit.sh --strict`. Keep crate-owned docs beside their crate and workspace-level
+docs in governed root or `docs/` paths.
 
-- This policy applies to all markdown documentation in this repository.
-- The goal is to keep crate-owned docs with the owning crate and keep workspace-level docs in governed
-  repository-root/docs locations.
+## Allowed paths
 
-## Normative Rules
+### Repository root (workspace-level only)
 
-### Allowed repository root markdown (workspace-level only)
-
-- `README.md` as the repository entrypoint.
-- `AGENTS.md` as repository-local agent/automation instructions when tracked.
-- Repository-wide maintainer/operator guides:
-  - `ALFRED_WORKFLOW_DEVELOPMENT.md`
-  - `BINARY_DEPENDENCIES.md`
-  - `DEVELOPMENT.md`
-  - `TROUBLESHOOTING.md`
-- Generated/compliance artifacts:
+- Entrypoints: `README.md`, `AGENTS.md`
+- Maintainer/operator guides (must be linked from canonical entry docs):
+  - `ALFRED_WORKFLOW_DEVELOPMENT.md` (linked from `TROUBLESHOOTING.md` or `docs/ARCHITECTURE.md`)
+  - `BINARY_DEPENDENCIES.md` (linked from `DEVELOPMENT.md`)
+  - `DEVELOPMENT.md` (linked from `docs/ARCHITECTURE.md` or `docs/PACKAGING.md`)
+  - `TROUBLESHOOTING.md` (linked from `README.md`)
+- Generated compliance artifacts (linked from `docs/RELEASE.md`):
   - `THIRD_PARTY_LICENSES.md`
   - `THIRD_PARTY_NOTICES.md`
-- New repository-root markdown filenames require an explicit policy update before introduction.
 
-### Allowed `docs/` workspace categories (workspace-level only)
+Adding a new repository-root Markdown file requires updating this policy and `scripts/docs-placement-audit.sh`.
 
-- `docs/ARCHITECTURE.md` and similar repository-wide architecture baselines.
-- `docs/MAINTENANCE.md` and similar repository-wide maintainer command
-  references.
-- `docs/PACKAGING.md` and similar workspace-level packaging/install guides.
-- `docs/specs/*.md` for shared standards that are not owned by a single crate.
-- `docs/plans/*.md` for implementation planning.
-- `docs/reports/*.md` for workspace-level reports.
-- `docs/devlog/*.md` for the append-only development log: one `YYYY-MM.md` file
-  per month plus the `README.md` index. The devlog records history and never
-  owns a current contract, policy, setup, or runbook.
-- `docs/RELEASE.md` and other repository-wide release/operations documents.
+### `docs/` (workspace-level only)
 
-### Repository root navigation and ownership
+- Top-level guides: `docs/README.md`, `docs/ARCHITECTURE.md`, `docs/MAINTENANCE.md`, `docs/PACKAGING.md`,
+  `docs/RELEASE.md`
+- Governed categories:
+  - `docs/specs/*.md` — workspace-wide contracts and standards
+  - `docs/plans/*.md` — active implementation plans
+  - `docs/reports/*.md` — workspace-level reports
+  - `docs/devlog/*.md` — append-only monthly development log (`YYYY-MM.md` + `README.md`)
 
-- `README.md` is user-facing by default and should link only to user/operator entry docs such as `TROUBLESHOOTING.md`.
-- Maintainer/operator guides in repository root must be linked from canonical maintainer entry docs such as
-  `docs/ARCHITECTURE.md`, `DEVELOPMENT.md`, or `docs/PACKAGING.md`, not directly from `README.md`.
-- Generated/compliance root artifacts must be linked from a canonical release/compliance entrypoint such as
-  `docs/RELEASE.md`.
-- Root files that are entrypoints themselves (`README.md`, `AGENTS.md`) do not require inbound links.
+Crate-specific docs (`docs/*contract*.md`, `docs/*expression-rules*.md`, `docs/*port-parity*.md`) are forbidden at the
+top level of `docs/` and must live under `crates/<crate>/docs/`.
 
-### Disallowed root docs patterns (crate-specific)
+### Per-crate and per-workflow docs
 
-- Crate-specific contracts, rules, or behavior docs must not be added under root `docs/`.
-- Disallowed examples:
-  - `docs/*-contract.md` when the content is owned by one crate.
-  - `docs/*-workflow-contract.md` when the content is owned by one crate.
-  - `docs/*-expression-rules.md` when the content is owned by one crate.
-- Root compatibility stubs are not allowed. Migrate references directly to canonical crate docs and remove the legacy root file.
+- Every publishable crate (listed in `release/crates-io-publish-order.txt`) must have `crates/<crate>/README.md` and
+  `crates/<crate>/docs/README.md`.
+- Every additional file in `crates/<crate>/docs/*.md` must be linked from `crates/<crate>/README.md` or
+  `crates/<crate>/docs/README.md`.
+- Every non-README file in `workflows/<id>/*.md` (such as `TROUBLESHOOTING.md`) must be linked from
+  `workflows/<id>/README.md`.
 
-### Legacy root doc lifecycle decision
+## Cross-crate ownership
 
-- Decision: legacy root crate-specific docs are removed after references are migrated.
-- Migration completion requires deleting the root legacy file and updating all references to canonical crate paths.
-- Re-introducing root compatibility stubs is out of scope unless this policy is explicitly changed.
-
-## Canonical Crate-Doc Paths
-
-- Crate-specific markdown must live under `crates/<crate-name>/docs/`.
-- Canonical examples:
-  - `crates/quote-cli/docs/workflow-contract.md`
-  - `crates/market-cli/docs/expression-rules.md`
-- Each crate must also include `crates/<crate-name>/docs/README.md` as the local documentation index.
-
-## Ownership And Cross-Crate Exceptions
-
-- Default owner of a crate-specific document is the owning crate maintainers.
-- Cross-crate topics follow these rules:
-  - If one crate is the primary owner, keep the canonical document in that crate and link from other crates.
-  - If the topic is truly workspace-level, place it under root `docs/` in an allowed category and explicitly mark it as workspace-level.
-- Any exception must include PR rationale describing owner, scope, and why canonical crate placement is not sufficient.
-
-## Required Steps
-
-### Required for new crate creation
-
-1. Create `crates/<crate-name>/README.md`.
-2. Create `crates/<crate-name>/docs/README.md`.
-3. Add required crate-specific docs under `crates/<crate-name>/docs/` (for example `workflow-contract.md`).
-4. Link crate docs from `crates/<crate-name>/README.md`.
-5. Do not add new crate-specific markdown under root `docs/`.
-
-### Required for new markdown additions
-
-1. Classify the document before adding it: workspace-level or crate-specific.
-2. If crate-specific, place it in `crates/<crate-name>/docs/`.
-3. If workspace-level and stored in repository root, use only an allowed root markdown filename/category and link it
-   from the canonical entry doc (`README.md` for user-facing docs; maintainer docs for maintainer-only guides).
-4. If workspace-level and stored under `docs/`, place it only in an allowed `docs/` category.
-5. For cross-crate topics, choose canonical owner or declare workspace-level scope with rationale.
-6. Do not keep root compatibility stubs; remove legacy root files after migrating references.
+- If one crate owns a topic, place the doc under `crates/<crate>/docs/` and link to it from other docs.
+- If a topic is truly workspace-wide, place it under an allowed `docs/` category.
+- Do not keep root compatibility stubs; migrate references directly and delete the obsolete file.
