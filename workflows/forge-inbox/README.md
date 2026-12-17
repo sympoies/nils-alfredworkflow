@@ -22,13 +22,15 @@ and opens or copies item URLs.
 
 ## Usage
 
-Keyword:
+Keywords:
 
-```text
-fi [provider-mode] [item-mode] [text-filter]
-```
+| Keyword | Behavior |
+| --- | --- |
+| `fi [provider-mode] [item-mode] [text-filter]` | Default provider mode from `FORGE_INBOX_PROVIDER_MODE`. |
+| `fih [item-mode] [text-filter]` | GitHub-only inbox. |
+| `fil [item-mode] [text-filter]` | GitLab-only inbox. |
 
-Provider tokens:
+Provider tokens (for `fi`):
 
 | Token | Meaning |
 | --- | --- |
@@ -48,11 +50,13 @@ Examples:
 
 ```text
 fi
+fih pr
+fil issue
 fi gh pr
 fi glab issue
 fi all all nils-cli
 fi pr review
-fi issue gamania
+fi issue login
 ```
 
 Unrecognized tokens after the leading modes are treated as the text filter.
@@ -106,12 +110,6 @@ When the GitLab VPN, timeout, strict-provider, or cache variables are set, the
 workflow appends the matching `forge-cli inbox list` flags to GitLab-capable
 command shapes. Empty values are omitted so portable packages keep the default
 `forge-cli` behavior.
-
-Alfred keywords:
-
-- `fi`: default provider mode from `FORGE_INBOX_PROVIDER_MODE`.
-- `fih`: GitHub-only inbox.
-- `fil`: GitLab-only inbox.
 
 PR / issue selection is a display-layer filter. The workflow never maps `pr` or
 `issue` mode to `forge-cli --kind`, because `--kind` is a reason filter in the

@@ -37,7 +37,7 @@ Set these via Alfred's "Configure Workflow..." UI:
 
 ## Keyword
 
-- `cd <query>`: Smart lookup via `cambridge-cli query --input <query>`; exact matches open detail rows directly,
+- `cd <query>`, `cambridge <query>`: Smart lookup via `cambridge-cli query --input <query>`; exact matches open detail rows directly,
   otherwise Cambridge suggestions are shown.
 - `cds <query>`: Force suggestion mode when you want Cambridge suggestion rows even for exact matches.
 

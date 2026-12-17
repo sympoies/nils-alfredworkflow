@@ -36,7 +36,7 @@ Set these via Alfred's "Configure Workflow..." UI:
 
 | Keyword      | Behavior                                                                         |
 | ------------ | -------------------------------------------------------------------------------- |
-| `sp <query>` | Search and list Spotify track results, then open selected result in Spotify app. |
+| `sp <query>`, `spotify <query>` | Search and list Spotify track results, then open selected result in Spotify app. |
 
 ## Hotkey (Optional)
 

@@ -10,7 +10,7 @@ Show no-token weather forecasts from `weather-cli`, with `wt` for today/hourly f
 
 | Keyword | Behavior |
 | --- | --- |
-| `wt` | Show today rows first, then select a row to open hourly forecast. |
+| `wt`, `weather` | Show today rows first, then select a row to open hourly forecast. |
 | `ww` | Pick city, then show 7-day forecast. |
 
 ## Query Format
@@ -67,38 +67,21 @@ The file format, validation, and freshness rules are defined in the
 
 ## Notes
 
-- `wt` stage-one row format: `City min~max°C Summary x%`.
-- `wt` stage-two row format: `City HH:MM Temp°C Summary x%`.
-- `ww` stage-one rows are city-picker items; `ww` stage-two rows use `City min~max°C Summary x%`.
-- Subtitle shows `Thu, Feb 12 • Asia/Taipei (UTC+8) • 25.0330,121.5654` style separators for English output.
-- Result rows consume `weather-cli` icon metadata and render PNG assets under `assets/icons/weather/*.png`.
-- Editable SVG source lives under `assets-src/icons/weather/*.svg`;
-  `scripts/generate_weather_icons.sh` converts every source SVG to runtime PNG via
-  `image-processing`.
-- `wt` current-city rows use the city's current local time to select `*-day` / `*-night`
-  variants; hourly rows use each row's local hour, so night rows now keep the same weather
-  glyph with a darker night background and moon variants where applicable.
-- `wt` stage-one autocomplete now uses `city::<location>` instead of embedding coordinates in
-  the visible query; when a cached geocoding result exists, the script reuses cached
-  coordinates before fetching hourly rows.
-- `wt` multi-city stage-one no longer loops over `weather-cli` once per city in shell; it forwards
-  repeated `--city` flags to `weather-cli`, which resolves uncached geocoding misses in parallel
-  and batches the Open-Meteo daily forecast call in Rust.
-- `wt` keeps original today-row display as stage one, then opens hourly rows as stage two.
-- `ww` uses city-picker stage first, then returns fixed 7-day rows for the selected city.
-- `weather-cli --output alfred-json` is the runtime contract used by the workflow. Single-city
-  outputs are normalized in shell; batch daily outputs are already flattened by Rust.
-- `jq` is still recommended for local validation and shell-side normalization/token rewriting, but
-  Rust now owns multi-city daily batching and icon selection.
-- Cache TTL is configurable via `WEATHER_CACHE_TTL_SECS` (`900` by default in workflow).
-- Enter on result rows copies the selected row argument.
-- The workflow calls `weather-cli` with `--output alfred-json --lang <locale>`:
-  `today` for `wt` stage one, `hourly` for `wt` stage two, and `week` for `ww` stage two.
+- Row formats:
+  - `wt` stage one and `ww` stage two: `City min~max°C Summary x%`
+  - `wt` stage two (hourly): `City HH:MM Temp°C Summary x%`
+  - Subtitle: `Thu, Feb 12 • Asia/Taipei (UTC+8) • 25.0330,121.5654` (English locale)
+- `wt` stage-one autocomplete uses `city::<location>` and reuses cached geocoding coordinates when available; multi-city
+  queries pass repeated `--city` flags to `weather-cli` for parallel geocoding and batched Open-Meteo daily calls.
+- `weather-cli` is invoked with `--output alfred-json --lang <locale>` (`today`, `hourly`, `week`) and handles
+  day/night icon selection (`assets/icons/weather/*.png`, generated from `assets-src/icons/weather/*.svg` via
+  `scripts/generate_weather_icons.sh`).
+- `jq` is recommended for local validation and single-city shell normalization.
+- Enter on a result row copies the selected row argument.
 
 ## Local Validation
 
 - `bash workflows/weather/tests/smoke.sh`
-  Includes targeted markdownlint checks for weather-related docs.
 - `scripts/workflow-test.sh --id weather`
 - `scripts/workflow-pack.sh --id weather`
 

@@ -98,15 +98,9 @@ When touching workflow runtime wiring (`info.plist.template` or script chain), a
 
 ## Rollback guidance
 
-Use this when open-project behavior regresses and a fast fallback is required.
-
-1. Stop rollout of new `open-project` artifacts (pause release/distribution link).
-2. Revert open-project changeset(s), including:
-   - `workflows/open-project/`
-   - `crates/workflow-cli/`
-   - related docs updates tied to open-project rollout.
-3. Rebuild and validate rollback state:
-   - `scripts/workflow-lint.sh`
-   - `scripts/workflow-test.sh`
-   - `scripts/workflow-pack.sh --all`
-4. Publish known-good artifact set and post operator notice.
+1. Reinstall the previous known-good `.alfredworkflow` release (or disable `open-project` in Alfred).
+2. If a source regression remains, revert the offending commit(s) under `workflows/open-project/` and
+   `crates/workflow-cli/`, then revalidate and repack:
+   - `scripts/workflow-lint.sh --id open-project`
+   - `scripts/workflow-test.sh --id open-project`
+   - `scripts/workflow-pack.sh --id open-project --install`

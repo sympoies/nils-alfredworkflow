@@ -32,20 +32,9 @@ Reference: [ALFRED_WORKFLOW_DEVELOPMENT.md](../../ALFRED_WORKFLOW_DEVELOPMENT.md
 
 ## Rollback guidance
 
-Use this when timezone output is unstable or local fallback behavior regresses.
-
-1. Stop rollout of new `multi-timezone` artifacts (pause release/distribution link).
-2. Revert Multi Timezone changeset(s), including:
-   - `workflows/multi-timezone/`
-   - `crates/timezone-cli/`
-   - workspace member changes in `Cargo.toml`
-   - docs updates tied to rollout (`crates/timezone-cli/docs/workflow-contract.md`,
-     `workflows/multi-timezone/README.md`, `workflows/multi-timezone/TROUBLESHOOTING.md`, and
-     `ALFRED_WORKFLOW_DEVELOPMENT.md` if changed)
-3. Rebuild and validate rollback state:
-   - `scripts/workflow-lint.sh`
-   - `scripts/workflow-test.sh`
-   - `scripts/workflow-pack.sh --all`
-4. Publish known-good artifact set and post operator notice:
-   - Explain that `multi-timezone` is temporarily disabled.
-   - Provide ETA/workaround and support contact path.
+1. Reinstall the previous known-good `.alfredworkflow` release (or disable `multi-timezone` in Alfred).
+2. If a source regression remains, revert the offending commit(s) under `workflows/multi-timezone/` and
+   `crates/timezone-cli/`, then revalidate and repack:
+   - `scripts/workflow-lint.sh --id multi-timezone`
+   - `scripts/workflow-test.sh --id multi-timezone`
+   - `scripts/workflow-pack.sh --id multi-timezone --install`

@@ -1,6 +1,6 @@
 # Memo Add - Alfred Workflow
 
-Capture memo text quickly into SQLite-backed `nils-memo@1.0.7` storage.
+Capture memo text quickly into SQLite-backed `nils-memo@1.21.9` storage.
 
 ## Screenshot
 
@@ -37,7 +37,7 @@ Set these via Alfred's `Configure Workflow...` UI:
 
 | Keyword      | Behavior                                                                                                                               |
 | ------------ | -------------------------------------------------------------------------------------------------------------------------------------- |
-| `mm`         | Command entry menu (Enter on row appends suffix and switches directly to `mmr` / `mma` / `mmu` / `mmd` / `mmc` / `mmq`).               |
+| `mm`, `memo` | Command entry menu (Enter on row appends suffix and switches directly to `mmr` / `mma` / `mmu` / `mmd` / `mmc` / `mmq`).               |
 | `mmr`        | Show latest memo rows (newest first); `mmr <number>` opens memo item menu by id.                                                       |
 | `mma <text>` | Add intent keyword for `add::<text>`.                                                                                                  |
 | `mmu`        | Show latest memo rows (same as `mmr`); `mmu <number>` routes to update flow for that id; `mmu <item_id> <text>` routes update intent.  |

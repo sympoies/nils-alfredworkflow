@@ -36,12 +36,9 @@ Reference: [ALFRED_WORKFLOW_DEVELOPMENT.md](../../ALFRED_WORKFLOW_DEVELOPMENT.md
 
 ## Rollback guidance
 
-Use this when Steam API failures are sustained or workflow usability drops sharply.
-
-1. Stop rollout of new `steam-search` artifacts.
-2. Revert `workflows/steam-search/` and `crates/steam-cli/` changeset(s).
-3. Rebuild and validate rollback state:
-   - `scripts/workflow-lint.sh`
-   - `scripts/workflow-test.sh`
-   - `scripts/workflow-pack.sh --all`
-4. Publish known-good artifacts and notify operators.
+1. Reinstall the previous known-good `.alfredworkflow` release (or disable `steam-search` in Alfred).
+2. If a source regression remains, revert the offending commit(s) under `workflows/steam-search/` and
+   `crates/steam-cli/`, then revalidate and repack:
+   - `scripts/workflow-lint.sh --id steam-search`
+   - `scripts/workflow-test.sh --id steam-search`
+   - `scripts/workflow-pack.sh --id steam-search --install`

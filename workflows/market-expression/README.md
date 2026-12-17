@@ -60,12 +60,12 @@ favorites.
 The file format, validation, and freshness rules are defined in the
 [preference projection contract](../../crates/workflow-common/docs/preference-projection-contract.md).
 
-## Query Behavior
+## Keyword
 
-| Query | Behavior |
-| ----- | -------- |
-| `mx` | Show a non-selectable prompt row. If `MARKET_FAVORITES_ENABLED` is on, append favorite quote rows from `MARKET_FAVORITE_LIST`. Single-symbol tokens use `MARKET_DEFAULT_FIAT` as quote; explicit FX pairs keep their own quote. Duplicates are removed after first occurrence of the effective base/quote pair; empty or delimiter-only config falls back to `BTC,ETH,<MARKET_DEFAULT_FIAT>,JPY`. |
-| `mx <expression>` | Evaluate the expression through `market-cli expr` and return actionable result rows. |
+| Keyword | Behavior |
+| --- | --- |
+| `mx`, `market` | Show a non-selectable prompt row, plus favorite quote rows when `MARKET_FAVORITES_ENABLED` is on. Single-symbol tokens use `MARKET_DEFAULT_FIAT` as quote; explicit FX pairs keep their own quote. Duplicates are removed after first occurrence of the effective base/quote pair; empty or delimiter-only config falls back to `BTC,ETH,<MARKET_DEFAULT_FIAT>,JPY`. |
+| `mx <expression>`, `market <expression>` | Evaluate the expression via `market-cli expr` and return actionable result rows. |
 
 Favorite quote rows render `1 <BASE> = <PRICE> <QUOTE>` when pricing
 succeeds. `BTC` and `JPY` style single-symbol tokens use `MARKET_DEFAULT_FIAT`
@@ -80,13 +80,6 @@ Cached icon notes:
   `market-cli/icons/cryptocurrency-icons/0.18.1/32/color/`
 - First render for a symbol may be slower on a cold cache because the icon is downloaded on demand.
 - If icon fetch fails, rows still render without breaking the workflow.
-
-## Keyword
-
-| Keyword | Behavior |
-| --- | --- |
-| `mx <expression>` | Evaluate expression and show Alfred rows from `market-cli expr`. |
-| `mx` | Show a prompt row, plus non-selectable favorite quote rows when enabled. |
 
 ## Validation
 

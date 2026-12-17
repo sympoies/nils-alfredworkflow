@@ -29,7 +29,7 @@ Set these via Alfred's "Configure Workflow..." UI:
 
 | Keyword | Behavior |
 | --- | --- |
-| `im <query>` | Build IMDb find URL and open result page on Enter. |
+| `im <query>` | Show live IMDb suggestions (Enter opens the matched title page) plus a fallback row for full IMDb search. |
 | `imdb <query>` | Same behavior as `im`. |
 
 ## Troubleshooting

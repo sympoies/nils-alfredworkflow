@@ -32,9 +32,9 @@ Set these via Alfred's "Configure Workflow..." UI:
 
 ## Keyword
 
-| Keyword      | Behavior                                                |
-| ------------ | ------------------------------------------------------- |
-| `yt <query>` | Search and list videos, then open selected YouTube URL. |
+| Keyword | Behavior |
+| --- | --- |
+| `yt <query>`, `youtube <query>` | Search and list videos, then open selected YouTube URL. |
 
 ## Advanced Runtime Parameters
 
@@ -45,22 +45,7 @@ Set these via Alfred's "Configure Workflow..." UI:
 | `YOUTUBE_QUERY_COALESCE_SETTLE_SECONDS` | Optional coalesce settle window (seconds). Default `0` so pasted/final queries do not wait twice. |
 | `YOUTUBE_QUERY_COALESCE_RERUN_SECONDS`  | Optional Alfred rerun interval while waiting for coalesced result. Default `0.4`.                 |
 
-## macOS Gatekeeper acceptance (optional manual)
-
-For one-time quarantine cleanup and smoke validation after install:
-
-```bash
-WORKFLOW_DIR="$(for p in "$HOME"/Library/Application\ Support/Alfred/Alfred.alfredpreferences/workflows/*/info.plist; do
-  [ -f "$p" ] || continue
-  bid="$(plutil -extract bundleid raw -o - "$p" 2>/dev/null || true)"
-  [ "$bid" = "com.sympoies.youtube-search" ] && dirname "$p"
-done | head -n1)"
-
-[ -n "$WORKFLOW_DIR" ] || { echo "youtube-search workflow not found"; exit 1; }
-xattr -dr com.apple.quarantine "$WORKFLOW_DIR"
-"$WORKFLOW_DIR/scripts/script_filter.sh" "rust tutorial" | jq -e '.items | type == "array"'
-```
-
 ## Troubleshooting
 
-See [TROUBLESHOOTING.md](./TROUBLESHOOTING.md).
+See [TROUBLESHOOTING.md](./TROUBLESHOOTING.md) (including macOS Gatekeeper quarantine cleanup) and
+[ALFRED_WORKFLOW_DEVELOPMENT.md](../../ALFRED_WORKFLOW_DEVELOPMENT.md).

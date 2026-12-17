@@ -30,8 +30,8 @@ Set these via Alfred's "Configure Workflow..." UI:
 
 | Keyword     | Behavior                                            |
 | ----------- | --------------------------------------------------- |
-| `qq`        | Show up to `QUOTE_DISPLAY_COUNT` cached quotes.     |
-| `qq <text>` | Filter cached quotes by case-insensitive substring. |
+| `qq`, `quote` | Show up to `QUOTE_DISPLAY_COUNT` cached quotes. |
+| `qq <text>`, `quote <text>` | Filter cached quotes by case-insensitive substring. |
 
 ## Advanced Runtime Parameters
 

@@ -29,27 +29,11 @@ Reference: [ALFRED_WORKFLOW_DEVELOPMENT.md](../../ALFRED_WORKFLOW_DEVELOPMENT.md
 - Re-run quick operator checks after any runtime/config change.
 - Recommended workflow check: `bash workflows/wiki-search/tests/smoke.sh`
 
-First-release support checklist:
-
-- Track invalid-config and API/network failures separately.
-- If API-unavailable failures spike, temporarily disable distribution of new `wiki-search` artifacts.
-- Keep fallback titles/subtitles stable so support can match screenshots quickly.
-- Record short incident notes for each production-facing outage window.
-
 ## Rollback guidance
 
-Use this when Wikipedia API failures are sustained or workflow usability drops sharply.
-
-1. Stop rollout of new `wiki-search` artifacts (pause release/distribution link).
-2. Revert Wiki-search changeset(s), including:
-   - `workflows/wiki-search/`
-   - `crates/wiki-cli/`
-   - workspace member changes in `Cargo.toml`
-   - docs updates tied to rollout (`crates/wiki-cli/docs/workflow-contract.md` and workflow guides)
-3. Rebuild and validate rollback state:
-   - `scripts/workflow-lint.sh`
-   - `scripts/workflow-test.sh`
-   - `scripts/workflow-pack.sh --all`
-4. Publish known-good artifact set and post operator notice:
-   - Explain that `wiki-search` is temporarily disabled.
-   - Provide ETA/workaround and support contact path.
+1. Reinstall the previous known-good `.alfredworkflow` release (or disable `wiki-search` in Alfred).
+2. If a source regression remains, revert the offending commit(s) under `workflows/wiki-search/` and
+   `crates/wiki-cli/`, then revalidate and repack:
+   - `scripts/workflow-lint.sh --id wiki-search`
+   - `scripts/workflow-test.sh --id wiki-search`
+   - `scripts/workflow-pack.sh --id wiki-search --install`

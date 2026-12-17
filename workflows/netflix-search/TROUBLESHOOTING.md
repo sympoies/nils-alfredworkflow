@@ -46,16 +46,9 @@ Recommended variable intent:
 
 ## Rollback guidance
 
-Use this when Brave API failures are sustained or workflow usability drops sharply.
-
-1. Stop rollout of new `netflix-search` artifacts (pause release/distribution link).
-2. Revert Netflix-search changeset(s), including:
-   - `workflows/netflix-search/`
-   - docs updates tied to rollout
-3. Rebuild and validate rollback state:
-   - `scripts/workflow-lint.sh`
-   - `scripts/workflow-test.sh`
-   - `scripts/workflow-pack.sh --all`
-4. Publish known-good artifact set and post operator notice:
-   - Explain that `netflix-search` is temporarily disabled.
-   - Provide ETA/workaround and support contact path.
+1. Reinstall the previous known-good `.alfredworkflow` release (or disable `netflix-search` in Alfred).
+2. If a source regression remains, revert the offending commit(s) under `workflows/netflix-search/`, then revalidate and
+   repack:
+   - `scripts/workflow-lint.sh --id netflix-search`
+   - `scripts/workflow-test.sh --id netflix-search`
+   - `scripts/workflow-pack.sh --id netflix-search --install`
