@@ -7,7 +7,7 @@ Cross-references:
 
 - Shared runtime + envelope: [`docs/specs/cli-shared-runtime-contract.md`](../../../docs/specs/cli-shared-runtime-contract.md)
 - JSON envelope shape: [`docs/specs/cli-json-envelope-v1.md`](../../../docs/specs/cli-json-envelope-v1.md)
-- Reserved error-code prefix (future allocation): [`docs/specs/cli-error-code-registry.md`](../../../docs/specs/cli-error-code-registry.md)
+- Error-code prefix (`NILS_BANGUMI_001`/`002`): [`docs/specs/cli-error-code-registry.md`](../../../docs/specs/cli-error-code-registry.md)
 - Companion design doc for the future scraper bridge:
   [`playwright-bridge-design.md`](playwright-bridge-design.md).
 
@@ -100,6 +100,6 @@ Rules:
 | `BANGUMI_TIMEOUT_MS` | No | `8000` | Base-10 integer milliseconds, clamped to `1000..30000`. |
 | `BANGUMI_USER_AGENT` | No | `` | Optional explicit UA override; empty means built-in default UA. |
 | `BANGUMI_CACHE_DIR` | No | `` | Cache dir precedence: explicit var -> Alfred cache (`ALFRED_WORKFLOW_CACHE/bangumi-cli`) -> `${XDG_CACHE_HOME:-$HOME/.cache}/nils-bangumi-cli`. |
-| `BANGUMI_IMAGE_CACHE_TTL_SECONDS` | No | `86400` | Base-10 integer seconds, clamped to `>= 0`. |
-| `BANGUMI_IMAGE_CACHE_MAX_MB` | No | `128` | Base-10 integer, clamped to `1..1024`. |
+| `BANGUMI_IMAGE_CACHE_TTL_SECONDS` | No | `86400` | Base-10 integer seconds, clamped to `0..=2592000` (30 days). |
+| `BANGUMI_IMAGE_CACHE_MAX_MB` | No | `128` | Base-10 integer, clamped to `8..=1024`. |
 | `BANGUMI_API_FALLBACK` | No | `auto` | Allowed values: `auto`, `never`, `always`. |

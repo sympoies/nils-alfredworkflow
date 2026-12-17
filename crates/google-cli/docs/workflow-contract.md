@@ -12,16 +12,15 @@ this document is the per-binary envelope and operator contract.
 
 ## Output mode flags
 
-`google-cli` exposes JSON and plain-text output via two top-level flags applied to every subcommand:
+`google-cli` exposes a global `--output <human|json|plain>` flag (default: `human`) across every subcommand:
 
-- `-j` / `--json`: emit the shared CLI JSON envelope. Used by all script-adapter consumers in
+- `--output human` (default): human-readable native text for direct terminal usage.
+- `--output json`: emit the shared CLI JSON envelope (`cli-envelope@v1`). Used by all script-adapter consumers in
   `workflows/google-service/scripts/`.
-- `-p` / `--plain`: emit stable plain-text output. Intended for terminal use where the operator wants a
-  scriptable, structured single-value result without the envelope wrapper.
-- (No flag): default human-readable native text for direct terminal usage.
+- `--output plain`: emit stable plain-text output without the JSON envelope wrapper.
 
-These flags are pre-subcommand: `google-cli --json auth status -a you@example.com` and
-`google-cli auth status -a you@example.com --json` both work.
+Because `--output` is global, `google-cli --output json auth status -a you@example.com` and
+`google-cli auth status -a you@example.com --output json` both work.
 
 ## Subcommand surface
 
@@ -38,7 +37,7 @@ Authoritative help: `cargo run -p nils-google-cli -- <namespace> <subcommand> --
 | `auth status` | `-a <account>` (optional) | Show backend status for one account or the resolved default. |
 | `auth default <account>` | — | Make a stored account or alias the default. |
 | `auth remove <account>` | optional `--revoke` | Remove a stored refresh token; `--revoke` revokes it at Google first and keeps the account if that fails. |
-| `auth alias` | get/set/clear forms | Manage account aliases. |
+| `auth alias` | `set <alias> <email>`, `remove <alias>`, `list` | Manage account aliases. |
 | `auth manage` | — | Terminal-native account management summary (no browser). |
 
 ### `gmail`
@@ -78,8 +77,8 @@ enforce its own write scope; these native commands have no folder allowlist.
 | `calendar calendars list` | `--max <n>` | List calendars visible to the account. |
 | `calendar events list` | `--calendar-id`, `--from`, `--to`, `--query`, `--max`, `--private-property` | List events, expanded to single instances and ordered by start time. |
 | `calendar events get` | event id, `--calendar-id` | Fetch one event. |
-| `calendar events create` | `--calendar-id`, `--summary`, `--start`, `--end`, `--time-zone`, `--location`, `--description`, `--attendee`, `--private-property` | Create an all-day or timed event. |
-| `calendar events update` | event id, `--calendar-id`, `--summary`, `--start`, `--end`, `--time-zone`, `--location`, `--description` | Change only the supplied fields of an event. |
+| `calendar events create` | `--calendar-id`, `--summary`, `--start`, `--end`, `--time-zone`, `--location`, `--description`, `--attendee`, `--private-property`, `--google-meet` | Create an all-day or timed event (optionally attaching a Google Meet conference). |
+| `calendar events update` | event id, `--calendar-id`, `--summary`, `--start`, `--end`, `--time-zone`, `--location`, `--description`, `--google-meet` | Change only the supplied fields of an event (optionally attaching a Google Meet conference). |
 | `calendar events delete` | event id, `--calendar-id` | Delete one event; a missing id is not-found. |
 | `calendar events respond` | event id, `--calendar-id`, `--response`, `--send-updates` | Answer an invitation by changing only the account's own attendee status. |
 
@@ -95,7 +94,7 @@ Success envelope (single result branch):
 
 ```json
 {
-  "schema_version": "v1",
+  "schema_version": "cli-envelope@v1",
   "command": "google.auth.status",
   "ok": true,
   "result": { "account": "you@example.com", "backend": "keyring" }
@@ -106,7 +105,7 @@ Failure envelope:
 
 ```json
 {
-  "schema_version": "v1",
+  "schema_version": "cli-envelope@v1",
   "command": "google.gmail.search",
   "ok": false,
   "error": {
@@ -130,6 +129,7 @@ The reserved domain prefix is `NILS_GOOGLE_` (range `001-099`). Per the registry
 - `NILS_GOOGLE_009`–`011` — Gmail (invalid input, resource not found, runtime).
 - `NILS_GOOGLE_012`–`014` — Drive (invalid input, resource not found, runtime).
 - `NILS_GOOGLE_015`–`017` — Calendar (invalid input, resource not found, runtime).
+- `NILS_GOOGLE_018` — Drive download response exceeded `--max-bytes` size limit.
 
 Adding a new code requires a registry update in
 [`cli-error-code-registry.md`](../../../docs/specs/cli-error-code-registry.md), a contract test update in
@@ -157,6 +157,7 @@ when multiple accounts exist without a configured default.
 - `GOOGLE_CLI_AUTH_ALLOW_FAKE_EXCHANGE`: test-only OAuth bypass switch. **Do not use in normal runs.**
 - `GOOGLE_CLI_GMAIL_FIXTURE_PATH` / `GOOGLE_CLI_GMAIL_FIXTURE_JSON`: Gmail fixture JSON for local tests.
 - `GOOGLE_CLI_DRIVE_FIXTURE_PATH` / `GOOGLE_CLI_DRIVE_FIXTURE_JSON`: Drive fixture JSON for local tests.
+- `GOOGLE_CLI_CALENDAR_FIXTURE_PATH` / `GOOGLE_CLI_CALENDAR_FIXTURE_JSON`: Calendar fixture JSON for local tests.
 
 Workflow-side env vars surfaced by the `google-service` Alfred workflow (e.g.,
 `GOOGLE_DRIVE_DOWNLOAD_DIR`, `GOOGLE_GS_SHOW_ALL_ACCOUNTS_UNREAD`, `GOOGLE_AUTH_REMOVE_CONFIRM`) are read
@@ -177,5 +178,6 @@ Aligned with the shared runtime contract:
 - `cargo run -p nils-google-cli -- auth --help`
 - `cargo run -p nils-google-cli -- gmail --help`
 - `cargo run -p nils-google-cli -- drive --help`
+- `cargo run -p nils-google-cli -- calendar --help`
 - `cargo test -p nils-google-cli`
 - `bash scripts/cli-standards-audit.sh`

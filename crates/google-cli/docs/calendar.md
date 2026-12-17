@@ -100,17 +100,18 @@ cargo run -p nils-google-cli -- --output json -a you@example.com \
   calendar events get <event_id> --calendar-id "<calendar_id>"
 ```
 
-Create a timed event with a back-reference:
+Create a timed event with a back-reference (pass `--google-meet` to attach a Google Meet link):
 
 ```bash
 cargo run -p nils-google-cli -- --output json -a you@example.com \
   calendar events create \
   --calendar-id "<calendar_id>" \
-  --summary "全家去吃千葉火鍋" \
+  --summary "Team Sync" \
   --start 2026-08-15T11:20 \
   --end 2026-08-15T13:00 \
   --time-zone Asia/Taipei \
-  --location "千葉火鍋" \
+  --location "Room 1" \
+  --google-meet \
   --private-property gn_note_id=n_e923e876
 ```
 
@@ -123,6 +124,17 @@ cargo run -p nils-google-cli -- --output json -a you@example.com \
   --summary "Trip" \
   --start 2026-08-15 \
   --end 2026-08-18
+```
+
+Update an event (only supplied fields change; supports `--summary`, `--start`, `--end`, `--time-zone`, `--location`,
+`--description`, and `--google-meet`):
+
+```bash
+cargo run -p nils-google-cli -- --output json -a you@example.com \
+  calendar events update <event_id> \
+  --calendar-id "<calendar_id>" \
+  --summary "Updated Team Sync" \
+  --google-meet
 ```
 
 Delete an event:

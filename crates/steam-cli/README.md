@@ -26,7 +26,7 @@ CLI backend for the `steam-search` workflow.
 
 ## Output Contract
 
-- `stdout`: Alfred Script Filter JSON payload (default mode) or JSON service envelope (`--mode service-json`).
+- `stdout`: Alfred Script Filter JSON payload (default mode) or `cli-envelope@v1` JSON service envelope (`--output json`).
 - `stderr`: deterministic user/runtime error text in Alfred mode.
 - Exit codes: `0` success, `1` runtime/API error, `2` user/config/input error.
 

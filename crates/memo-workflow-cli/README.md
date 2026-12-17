@@ -1,6 +1,6 @@
 # nils-memo-workflow-cli
 
-Workflow adapter CLI for Alfred memo capture actions backed by `nils-memo@1.0.7`.
+Workflow adapter CLI for Alfred memo capture actions backed by `nils-memo@1.21.9`.
 
 ## Commands
 
@@ -8,7 +8,7 @@ Workflow adapter CLI for Alfred memo capture actions backed by `nils-memo@1.0.7`
   - Options: `--query <TEXT>`
   - Description: Render Alfred script-filter JSON items for add/db-init/recent-list rows.
 - `memo-workflow-cli action`
-  - Options: `--token <TOKEN> [--mode <text|json>]`
+  - Options: `--token <TOKEN> [--db <PATH>] [--source <LABEL>] [--mode <text|json>]`
   - Description: Execute an Alfred action token (`db-init`, `add::<text>`, `update::<item_id>::<text>`,
     `delete::<item_id>`, `copy::<item_id>`, `copy-json::<item_id>`).
 - `memo-workflow-cli add`
@@ -39,11 +39,12 @@ Workflow adapter CLI for Alfred memo capture actions backed by `nils-memo@1.0.7`
 - `MEMO_MAX_INPUT_BYTES`
 - `MEMO_RECENT_LIMIT`
 - `MEMO_SEARCH_MATCH` (`fts`, `prefix`, `contains`; default `fts`)
+- `ALFRED_WORKFLOW_DATA` / `ALFRED_WORKFLOW_CACHE` (fallback directory when `MEMO_DB_PATH` is unset)
 
 ## Output Contract
 
 - `script-filter`: Alfred Script Filter JSON object on `stdout`.
-- `add` / `db-init` / `action` in text mode: one-line human result on `stdout`.
+- `add` / `update` / `delete` / `list` / `search` / `db-init` / `action` in text mode: human result on `stdout`.
 - `add` / `update` / `delete` / `db-init` / `list` / `search` / `action` in JSON mode:
   `{ schema_version, command, ok, result, error }` envelope on `stdout`.
 - `stderr`: error diagnostics only.
@@ -53,7 +54,7 @@ Workflow adapter CLI for Alfred memo capture actions backed by `nils-memo@1.0.7`
 
 - README/command docs: compliant.
 - Explicit output modes (`text|json`): compliant.
-- Contract tests: present (`tests/cli_contract.rs`).
+- Contract tests: present (`tests/integration.rs`).
 
 ## Documentation
 

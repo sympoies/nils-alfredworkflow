@@ -14,7 +14,7 @@ Authoritative help is `cargo run -p nils-workflow-cli -- <subcommand> --help`. M
 
 | Subcommand | Inputs | Output mode |
 | --- | --- | --- |
-| `script-filter` | `--query <QUERY>`, `--mode <open\|github>`, `--output <human\|json\|alfred-json>`, `--json` (legacy alias) | `alfred-json` (default), `human`, or `json` envelope |
+| `script-filter` | `--query <QUERY>`, `--mode <open\|github>`, `--output <human\|json\|alfred-json>` | `alfred-json` (default), `human`, or `json` envelope |
 | `record-usage` | `--path <PATH>` | plain text |
 | `github-url` | `--path <PATH>` | plain text |
 
@@ -28,8 +28,7 @@ remote rows); it does not change the JSON envelope shape.
 - `--output alfred-json` (default): emits Alfred Script Filter JSON (`{"items":[...]}`) on stdout. Used by
   the open-project workflow's `script_filter.sh` adapter.
 - `--output human`: emits one item summary per line on stdout (intended for terminal use / debugging).
-- `--output json`: emits the shared CLI envelope on stdout. The legacy `--json` flag maps to
-  `--output json` and is retained for compatibility per the runtime contract.
+- `--output json`: emits the shared CLI envelope on stdout.
 
 `record-usage` and `github-url` always print plain text (no envelope, no Alfred wrapper). They are designed
 for action-stage chaining where the consumer reads stdout directly.
@@ -46,8 +45,8 @@ Success envelope (single result branch — Alfred feedback object):
 
 ```json
 {
-  "schema_version": "v1",
-  "command": "script-filter",
+  "schema_version": "cli-envelope@v1",
+  "command": "workflow.script-filter",
   "ok": true,
   "result": { "items": [/* alfred items */] }
 }
@@ -57,8 +56,8 @@ Failure envelope:
 
 ```json
 {
-  "schema_version": "v1",
-  "command": "script-filter",
+  "schema_version": "cli-envelope@v1",
+  "command": "workflow.script-filter",
   "ok": false,
   "error": {
     "code": "<reserved code from cli-error-code-registry.md>",
@@ -67,9 +66,9 @@ Failure envelope:
 }
 ```
 
-The reserved domain prefix for this crate is `NILS_WORKFLOW_` (range `001-099`); see the registry for the
-seed assignments (`NILS_WORKFLOW_001`: project path not found / not a directory; `NILS_WORKFLOW_002`: git
-origin / command failure).
+The domain prefix for this crate is `NILS_WORKFLOW_` (range `001-099`): `NILS_WORKFLOW_001` (project path not found or
+not a directory), `NILS_WORKFLOW_002` (git origin/command failure), and `NILS_WORKFLOW_003` (usage log persistence
+failure).
 
 ## `github-url` host policy
 

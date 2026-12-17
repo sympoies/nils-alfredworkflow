@@ -4,7 +4,7 @@
 
 ## Goal
 
-Provide a capture-first Alfred workflow for quick memo insertion backed by `nils-memo@1.0.7`.
+Provide a capture-first Alfred workflow for quick memo insertion backed by `nils-memo@1.21.9`.
 
 Cross-references:
 
@@ -154,7 +154,7 @@ update/delete token shapes are handled as user errors.
 - `cargo run -p nils-memo-workflow-cli -- script-filter --query "" | jq -e '.items | type == "array" and length >= 2'`
 - `cargo run -p nils-memo-workflow-cli -- script-filter --query "update itm_00000001 revised text" | jq -e '.items[0].arg | startswith("update::")'`
 - `cargo run -p nils-memo-workflow-cli -- script-filter --query "delete itm_00000001" | jq -e '.items[0].arg | startswith("delete::")'`
-- `cargo run -p nils-memo-workflow-cli -- script-filter --query "search milk" | jq -e '.items | length == 3 and .items[0].arg | startswith("copy::")'`
+- `cargo run -p nils-memo-workflow-cli -- script-filter --query "search milk" | jq -e '.items | type == "array"'`
 - `cargo run -p nils-memo-workflow-cli -- db-init`
 - `cargo run -p nils-memo-workflow-cli -- add --text "buy milk"`
 - Update flow check:

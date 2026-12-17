@@ -57,21 +57,12 @@ All `script_filter.sh` code paths must emit valid Alfred JSON:
   - keep existing cache unchanged
   - return cached quotes when available
 
-## Migration Note (`quote-init.zsh` storage vs workflow storage)
+## Storage Migration Note
 
-Legacy storage definitions come from `/Users/terry/.config/zsh/bootstrap/quote-init.zsh`.
-
-| Storage concern | Legacy bootstrap storage | New quote-feed workflow storage |
-| --- | --- | --- |
-| Quotes file | `$ZDOTDIR/assets/quotes.txt` | preferred `$QUOTE_DATA_DIR/quotes.txt` (when set), otherwise `$ALFRED_WORKFLOW_DATA/quotes.txt`; fallback `${TMPDIR:-/tmp}/nils-quote-feed/quotes.txt` |
-| Refresh timestamp | `$ZSH_CACHE_DIR/quotes.timestamp` | preferred `$QUOTE_DATA_DIR/quotes.timestamp` (when set), otherwise `$ALFRED_WORKFLOW_DATA/quotes.timestamp`; fallback `${TMPDIR:-/tmp}/nils-quote-feed/quotes.timestamp` |
-| Runtime trigger | Shell login init (`zsh`) | Alfred keyword runtime (`qq`) |
-
-Migration guidance:
-
-- v1 does not auto-import legacy files from shell bootstrap paths.
-- To keep historical cache, copy legacy files into the active workflow data directory before first run.
-- If not copied, workflow starts with empty cache and rebuilds from ZenQuotes refreshes.
+The workflow stores `quotes.txt` and `quotes.timestamp` in `$QUOTE_DATA_DIR` (when set), otherwise
+`$ALFRED_WORKFLOW_DATA`, falling back to `${TMPDIR:-/tmp}/nils-quote-feed/`. It does not auto-import legacy shell
+bootstrap files (for example `$ZDOTDIR/assets/quotes.txt`); copy them manually before first run if you want to keep an
+existing cache, otherwise the workflow rebuilds from ZenQuotes refreshes.
 
 ## Error Mapping
 

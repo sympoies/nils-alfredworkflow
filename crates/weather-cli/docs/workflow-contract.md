@@ -15,12 +15,12 @@ Primary source is Open-Meteo, with MET Norway as fallback where supported.
 
 ## Commands
 
-- `weather-cli today --city <name> [--city <name> ...] [--output <human|json|alfred-json> | --json] [--lang <en|zh>]`
-- `weather-cli today --lat <f64> --lon <f64> [--output <human|json|alfred-json> | --json] [--lang <en|zh>]`
-- `weather-cli week --city <name> [--city <name> ...] [--output <human|json|alfred-json> | --json] [--lang <en|zh>]`
-- `weather-cli week --lat <f64> --lon <f64> [--output <human|json|alfred-json> | --json] [--lang <en|zh>]`
-- `weather-cli hourly --city <name> [--output <human|json|alfred-json> | --json] [--lang <en|zh>] [--hours <1..48>]`
-- `weather-cli hourly --lat <f64> --lon <f64> [--output <human|json|alfred-json> | --json] [--lang <en|zh>] [--hours <1..48>]`
+- `weather-cli today --city <name> [--city <name> ...] [--output <human|json|alfred-json>] [--lang <en|zh>]`
+- `weather-cli today --lat <f64> --lon <f64> [--output <human|json|alfred-json>] [--lang <en|zh>]`
+- `weather-cli week --city <name> [--city <name> ...] [--output <human|json|alfred-json>] [--lang <en|zh>]`
+- `weather-cli week --lat <f64> --lon <f64> [--output <human|json|alfred-json>] [--lang <en|zh>]`
+- `weather-cli hourly --city <name> [--output <human|json|alfred-json>] [--lang <en|zh>] [--hours <1..48>]`
+- `weather-cli hourly --lat <f64> --lon <f64> [--output <human|json|alfred-json>] [--lang <en|zh>] [--hours <1..48>]`
 - `weather-cli default-locations [--fallback <comma/newline list>] [--preference-projection-file <path>] [--output <human|json|alfred-json>]`
 - `weather-cli preference-status [--preference-projection-file <path>] [--output <human|json|alfred-json>]`
 
@@ -52,7 +52,8 @@ Location input rules:
 - After geocoding, batch mode drops a city whose coordinates (rounded to four decimals) match an earlier city.
 - `hourly` supports only a single city or one coordinate pair.
 - `--lang` affects human-readable and Alfred labels only; machine JSON fields stay stable.
-- `--json` is shorthand for JSON envelope output and conflicts with an explicit non-JSON `--output`.
+- `--output` selects `human` (default for `today`, `week`, `hourly`, `default-locations`), `json` (v1 envelope), or
+  `alfred-json` (default for `preference-status`).
 - `hourly` output starts from the current local hour.
 
 ## JSON Mode Envelope
@@ -61,7 +62,7 @@ Successful JSON output uses the shared runtime envelope:
 
 ```json
 {
-  "schema_version": "v1",
+  "schema_version": "cli-envelope@v1",
   "command": "weather.today",
   "ok": true,
   "result": {}
@@ -72,7 +73,7 @@ Error JSON output uses:
 
 ```json
 {
-  "schema_version": "v1",
+  "schema_version": "cli-envelope@v1",
   "command": "weather.today",
   "ok": false,
   "error": {

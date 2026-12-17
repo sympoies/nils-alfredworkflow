@@ -46,7 +46,7 @@ Configured via `workflow-common` runtime config:
 ## Documentation
 
 - [`docs/README.md`](docs/README.md)
-- [`Open Project Port Parity contract`](../../crates/workflow-cli/docs/README.md#canonical-documents)
+- [`docs/open-project-port-parity.md`](docs/open-project-port-parity.md)
 
 ## Validation
 

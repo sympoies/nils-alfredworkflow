@@ -2,7 +2,7 @@
 
 ## Target
 
-- Reference workflow: `/Users/terry/Project/sympoies/alfred-open-project-in-vscode/src/info.plist`
+- Reference workflow: `alfred-open-project-in-vscode` (`src/info.plist`)
 - Port target in this repo:
   - `crates/alfred-core`
   - `crates/workflow-common`
@@ -27,19 +27,8 @@
 | Alfred entrypoints | Support `c`, `code`, and `github` script-filter entrypoints in workflow object graph. | `workflows/open-project/src/info.plist.template` |
 | Shift routing | Shift modifier route from project list opens GitHub action path. | `workflows/open-project/src/info.plist.template`, `crates/alfred-core/src/lib.rs` |
 | Remote URL behavior | Normalize `git@host:path(.git)`, `ssh://git@host[:port]/path(.git)`, and `https://host/path(.git)` to `https://<host>/<path>`. `github.com` is the single strict case (path must be exactly `owner/repo`); any other host accepts two or more path segments, so GitLab subgroups, Gitea organizations, and self-hosted instances resolve without configuration. Missing origin or unparseable URL → explicit error. | `crates/workflow-common/src/git.rs`, `crates/workflow-cli/src/main.rs`, `workflows/open-project/scripts/action_open_github.sh` |
-| CLI command contract | `script-filter` prints Alfred JSON only; `record-usage` and `github-url` print plain output only. | `crates/workflow-cli/src/main.rs` |
+| CLI command contract | `script-filter` defaults to Alfred JSON and also supports `human` and `json` envelope via `--output`; `record-usage` and `github-url` print plain text. | `crates/workflow-cli/src/main.rs` |
 
-## Optional Improvements (Not Required For Parity)
+## Status
 
-- Add richer Alfred fields (`mods`, `variables`) when useful, but avoid behavior changes for default Enter action.
-- Add extra remote format support beyond GitHub canonical formats.
-- Add extra workflow metadata fields not required by runtime behavior.
-
-## Validation Checklist
-
-- [x] `crates/workflow-cli/docs/open-project-port-parity.md` exists and maps parity rules to repository files.
-- [x] `PROJECT_DIRS`, `USAGE_FILE`, `VSCODE_PATH` defaults documented and implemented.
-- [x] Query filtering, subtitle formatting, and usage-based sort behavior covered by unit tests.
-- [x] `c`, `code`, `github` and Shift route represented in `info.plist.template`.
-- [x] `script-filter`, `record-usage`, `github-url` CLI contracts verified by tests.
-- [x] Workflow smoke test verifies packaged plist graph and script presence.
+All parity items above are implemented and covered by unit tests and `workflows/open-project/tests/smoke.sh`.
