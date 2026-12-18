@@ -26,9 +26,13 @@ Maintainer guide for packaging, installing, and verifying Alfred workflows on ma
 
 ### Bundled runtime binaries
 
+- For workspace binaries declared in `rust_binary`, the packer runs `cargo build --release` and stages the binary in `bin/`.
+
+#### External `codex-cli` runtime
+
 - Production packaging always downloads the official pinned target archive and its checksum from the upstream GitHub
   Release, then verifies both against the repository-pinned SHA-256 before extracting the binary. Local builds and
-  crates.io `cargo install` paths are not used for production packaging (enforced by `scripts/ci/ci-workflow-audit.sh`).
+  crates.io `cargo install` paths are excluded for this runtime (enforced by `scripts/ci/ci-workflow-audit.sh`).
 - Repository-pinned per-target digests are the source of truth so packaging stays reproducible across machines without
   relying on a local binary or a mutable remote checksum alone.
 - Test-mode overrides (for `codex-cli`: `CODEX_CLI_PACK_BIN`, `CODEX_CLI_RELEASE_BASE_URL`, and checksum override) are
@@ -40,8 +44,7 @@ Maintainer guide for packaging, installing, and verifying Alfred workflows on ma
 
 - Workspace crates declare shared dependencies in root `Cargo.toml` (`[workspace.dependencies]`) using semver ranges,
   locked by the committed `Cargo.lock`.
-- Crates with tightly coupled upstream versions (such as `nils-memo` in `crates/memo-workflow-cli` and Google client
-  dependencies in `crates/google-cli`) use exact `=x.y.z` pins.
+- Individual crates also use exact `=x.y.z` pins, for example the Google client dependencies in `crates/google-cli`.
 - Commit `Cargo.toml` and `Cargo.lock` together whenever dependency versions change.
 
 ## macOS acceptance

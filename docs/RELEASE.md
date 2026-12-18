@@ -61,13 +61,11 @@ tarball packaging, and tarball audits.
 `bangumi-cli`, `bilibili-cli`, `epoch-cli`, `google-cli`, `market-cli`, `quote-cli`, `randomer-cli`, `steam-cli`,
 `timezone-cli`, `weather-cli`, `wiki-cli`, `workflow-cli`, `workflow-readme-cli`.
 
-### Excluded binaries (5)
+### Excluded binaries (4)
 
 - `brave-cli`, `spotify-cli`, `youtube-cli`: require third-party API keys and expose Alfred/service JSON output only
   (no terminal `human` mode yet).
 - `cambridge-cli`: depends on the external Node/Playwright scraper runtime.
-- `memo-workflow-cli`: Alfred-focused local SQLite workflow wrapping `nils-memo` (`rusqlite` / native `libsqlite3-sys`),
-  kept out of the cross-compiled standalone bundle for now.
 
 ### Local tarball validation
 

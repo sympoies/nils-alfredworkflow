@@ -79,7 +79,7 @@ Useful variants:
 ### Iteration shortcuts (not final validation)
 
 - Single workflow smoke:
-  `scripts/workflow-test.sh --id <workflow-id> --skip-third-party-audit --skip-workspace-tests`
+  `scripts/workflow-test.sh --id <workflow-id> --skip-third-party-audit --skip-workspace-tests --skip-script-tests`
 - Skip shell tests: `scripts/workflow-test.sh --skip-script-tests`
 - Skip Node scraper tests: `scripts/local-pre-commit.sh --skip-node-scraper-tests`
 
@@ -118,9 +118,9 @@ Two split workflows handle this without running PR code in a privileged context:
 
 Operational notes:
 
-- **Secrets**: requires `BOT_APP_ID` and `BOT_APP_PRIVATE_KEY` for a GitHub App (`sympoies-bot`) with
-  `Contents: read and write`, `Pull requests: read and write`, and `Actions: read`. Do not substitute
-  `sympoies-reviewer` (lacks `Actions: read` and causes the commit job to succeed silently without applying anything).
+- **Secrets**: requires `BOT_APP_ID` and `BOT_APP_PRIVATE_KEY` for a GitHub App with
+  `Contents: read and write`, `Pull requests: read and write`, and `Actions: read`. Without `Actions: read`, the commit job can succeed
+  without applying the generated changes.
   A GitHub App token is required because commits made with the default `GITHUB_TOKEN` do not trigger CI runs.
 - **Rebasing after refresh**: Dependabot stops auto-rebasing a PR after another actor pushes to its branch. If `main`
   moves `Cargo.lock` later, comment `@dependabot rebase` on the PR (or close and let Dependabot reopen it).

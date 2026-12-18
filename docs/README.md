@@ -49,7 +49,8 @@ Map of documentation in `nils-alfredworkflow`.
 
 ## Per-crate and per-workflow docs
 
-- **Rust crates**: each crate has `crates/<crate>/README.md` and `crates/<crate>/docs/README.md` (plus `workflow-contract.md` for CLI crates).
+- **Rust crates**: each crate has `crates/<crate>/README.md` and `crates/<crate>/docs/README.md`
+  with links to crate-specific contracts where available.
 - **Alfred workflows**: each workflow has `workflows/<id>/README.md` (bundled into Alfred's workflow README on pack) and `workflows/<id>/TROUBLESHOOTING.md`.
 
 ## History

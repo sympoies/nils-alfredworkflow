@@ -67,7 +67,7 @@ Behavior summary:
 - `error[NILS_WORKFLOW_README_003]`: ensure `--readme-source` exists under `--workflow-root`.
 - `error[NILS_WORKFLOW_README_005]`: replace remote image URL with a local relative path inside the workflow root.
 - `error[NILS_WORKFLOW_README_008]`: ensure plist contains `<key>readme</key>` followed by a `<string>...</string>`.
-- `error[NILS_WORKFLOW_README_012]`: verify write permissions for `--stage-dir`.
+- `error[NILS_WORKFLOW_README_012]`: check the reported image paths, source readability, destination permissions, and free space.
 
 ## Standards Status
 

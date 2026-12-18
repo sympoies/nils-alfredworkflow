@@ -31,7 +31,7 @@ Authoritative help: `cargo run -p nils-google-cli -- <namespace> <subcommand> --
 | Subcommand | Inputs | Behavior |
 | --- | --- | --- |
 | `auth credentials set` | `--client-id`, `--client-secret`; optional `--auth-uri`, `--token-uri`, `--redirect-uri`, `--revoke-uri` | Persist OAuth client credentials. |
-| `auth credentials list` | — | List configured credentials by alias. |
+| `auth credentials list` | — | Show OAuth client configuration status and metadata with the secret masked. |
 | `auth add <account>` | `--remote --step 1` then `--remote --step 2` with `--state ... --code ...` or `--callback-url-stdin`; or `--manual`; or default loopback | Authorize and persist a refresh token. Three modes per the native contract. |
 | `auth list` | — | List stored accounts. |
 | `auth status` | `-a <account>` (optional) | Show backend status for one account or the resolved default. |
@@ -117,6 +117,11 @@ Failure envelope:
 
 Native command identifiers stay scoped to the namespace: `google.auth.<verb>`, `google.gmail.<verb>`,
 `google.drive.<verb>`, `google.calendar.<group>.<verb>`.
+
+Calendar failure envelopes retain the action-specific command identifier once
+a supported action is resolved, including invalid action flags. Unknown actions
+or flags supplied before an action retain the group identifier, such as
+`google.calendar.events` or `google.calendar.calendars`.
 
 ## Reserved error codes
 

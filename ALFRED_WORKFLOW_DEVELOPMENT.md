@@ -184,7 +184,6 @@ All workflows under `workflows/` (sorted alphabetically):
 - [workflows/google-service/TROUBLESHOOTING.md](workflows/google-service/TROUBLESHOOTING.md)
 - [workflows/imdb-search/TROUBLESHOOTING.md](workflows/imdb-search/TROUBLESHOOTING.md)
 - [workflows/market-expression/TROUBLESHOOTING.md](workflows/market-expression/TROUBLESHOOTING.md)
-- [workflows/memo-add/TROUBLESHOOTING.md](workflows/memo-add/TROUBLESHOOTING.md)
 - [workflows/multi-timezone/TROUBLESHOOTING.md](workflows/multi-timezone/TROUBLESHOOTING.md)
 - [workflows/netflix-search/TROUBLESHOOTING.md](workflows/netflix-search/TROUBLESHOOTING.md)
 - [workflows/open-project/TROUBLESHOOTING.md](workflows/open-project/TROUBLESHOOTING.md)
@@ -200,5 +199,3 @@ All workflows under `workflows/` (sorted alphabetically):
 
 - Runbook headings check: `rg -n "^## (Quick operator checks|Common failures and actions|Validation|Rollback guidance)$" workflows/*/TROUBLESHOOTING.md`
 - Placement and markdown checks: `bash scripts/docs-placement-audit.sh --strict && bash scripts/ci/markdownlint-audit.sh --strict`
-- Optional local maintainer check (when `agent-docs` is installed locally; not part of CI):
-  `agent-docs audit --target all --strict --format text`
