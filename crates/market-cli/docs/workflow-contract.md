@@ -20,29 +20,34 @@ It also includes favorites-list output for the `market-expression` workflow empt
 ### FX
 
 - Command:
-  - `market-cli fx --base <ISO4217> --quote <ISO4217> --amount <decimal>`
+  - `market-cli fx --base <ISO4217> --quote <ISO4217> --amount <decimal> [--output <human|json|alfred-json>]`
 - Required flags:
   - `--base`: base fiat currency (for example `USD`)
   - `--quote`: quote fiat currency (for example `JPY`)
   - `--amount`: amount to convert, must be a positive decimal
+- Optional flags:
+  - `--output`: output mode (`human`, `json`, `alfred-json`; default `human`)
 
 ### Crypto
 
 - Command:
-  - `market-cli crypto --base <SYMBOL> --quote <SYMBOL> --amount <decimal>`
+  - `market-cli crypto --base <SYMBOL> --quote <SYMBOL> --amount <decimal> [--output <human|json|alfred-json>]`
 - Required flags:
   - `--base`: base asset symbol (for example `BTC`)
   - `--quote`: quote symbol (for example `USD`)
   - `--amount`: amount to convert, must be a positive decimal
+- Optional flags:
+  - `--output`: output mode (`human`, `json`, `alfred-json`; default `human`)
 
 ### Expr
 
 - Command:
-  - `market-cli expr --query "<expression>" [--default-fiat <ISO4217>]`
+  - `market-cli expr --query "<expression>" [--default-fiat <ISO4217>] [--output <human|json|alfred-json>]`
 - Required flags:
   - `--query`: expression string
 - Optional flags:
   - `--default-fiat`: 3-letter fiat code used when query omits `to <fiat>` (default `USD`)
+  - `--output`: output mode (`human`, `json`, `alfred-json`; default `alfred-json`)
 - Expression behavior:
   - Numeric-only terms -> one Alfred item with final result (`1+5` -> `6`; supports `+ - * /`)
   - Asset-only terms -> unit-price items for each unique asset, then total item
@@ -52,15 +57,14 @@ It also includes favorites-list output for the `market-expression` workflow empt
 ### Favorites
 
 - Command:
-  - `market-cli favorites [--list "<comma/newline symbols>"] [--default-fiat <ISO4217>] [--output <human|json|alfred-json> | --json]`
+  - `market-cli favorites [--list "<comma/newline symbols>"] [--default-fiat <ISO4217>] [--output <human|json|alfred-json>]`
   - `market-cli favorites ... --preference-projection-file <PATH>` (optional external preference projection)
 - Optional flags:
   - `--list`: ordered favorites list, typically sourced from Alfred workflow variable `MARKET_FAVORITE_LIST`
   - `--preference-projection-file`: optional external preference projection file, typically sourced from workflow
     variable `PREFERENCE_PROJECTION_FILE`; an empty value is ignored
   - `--default-fiat`: fallback fiat symbol used when the list is missing or empty (default `USD`)
-  - `--output`: explicit output mode override (`human`, `json`, `alfred-json`)
-  - `--json`: shorthand for service-envelope JSON output
+  - `--output`: explicit output mode override (`human`, `json`, `alfred-json`; default `alfred-json`)
 - Favorites behavior:
   - Empty-query workflow state may call `market-cli favorites`
     when workflow variable `MARKET_FAVORITES_ENABLED` is enabled;
@@ -93,10 +97,10 @@ It also includes favorites-list output for the `market-expression` workflow empt
 
 ### Exit Behavior
 
-- Exit code `0`: success (stdout prints exactly one JSON object)
+- Exit code `0`: success (`human` text by default for `fx`/`crypto`, Alfred JSON by default for `expr`/`favorites`, or
+  `cli-envelope@v1` JSON with `--output json`)
 - Exit code `2`: user/input error (invalid symbol format, invalid expression, non-positive amount, missing required flags)
 - Exit code `1`: runtime/provider/cache error without usable fallback
-- `favorites` follows the same exit contract and prints exactly one JSON object on success
 
 ## Provider and Cache Policy
 
@@ -137,7 +141,8 @@ It also includes favorites-list output for the `market-expression` workflow empt
 
 ## Output JSON Schema
 
-Successful output is one JSON object with this shape:
+With `--output json`, `fx` and `crypto` return a `cli-envelope@v1` JSON envelope whose `result` object has this shape
+(default `--output human` prints readable text):
 
 ```json
 {
@@ -259,19 +264,19 @@ Favorites row requirements:
 Minimal shell examples:
 
 ```bash
-# FX
-json="$(market-cli fx --base USD --quote JPY --amount 100)"
+# FX (v1 JSON envelope)
+json="$(market-cli fx --base USD --quote JPY --amount 100 --output json)"
 JSON="$json" python3 - <<'PY'
 import json, os
-data = json.loads(os.environ["JSON"])
+data = json.loads(os.environ["JSON"])["result"]
 print(data["converted"])
 PY
 
-# Crypto
-json="$(market-cli crypto --base BTC --quote USD --amount 0.5)"
+# Crypto (v1 JSON envelope)
+json="$(market-cli crypto --base BTC --quote USD --amount 0.5 --output json)"
 JSON="$json" python3 - <<'PY'
 import json, os
-data = json.loads(os.environ["JSON"])
+data = json.loads(os.environ["JSON"])["result"]
 print(f'{data["provider"]} / {data["cache"]["status"]}')
 PY
 

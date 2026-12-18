@@ -37,18 +37,11 @@ Reference: [ALFRED_WORKFLOW_DEVELOPMENT.md](../../ALFRED_WORKFLOW_DEVELOPMENT.md
 
 ## Rollback guidance
 
-Use this when quote-feed rollout quality drops and temporary fallback is required.
-
-1. Stop rollout of new `quote-feed` artifacts (pause release/distribution link).
-2. Disable/remove installed `quote-feed` workflow from Alfred.
-3. Revert quote-feed changeset(s), including:
-   - `workflows/quote-feed/`
-   - `crates/quote-cli/`
-   - workspace member changes in `Cargo.toml`
-   - docs updates tied to rollout (`crates/quote-cli/docs/workflow-contract.md`, troubleshooting, workflow guides)
-4. Rebuild and validate rollback state:
-   - `scripts/workflow-lint.sh`
-   - `scripts/workflow-test.sh`
-   - `scripts/workflow-pack.sh --all`
-5. If rollback must preserve previous shell-login quote behavior, continue using legacy bootstrap source:
-   - `/Users/terry/.config/zsh/bootstrap/quote-init.zsh`
+1. Reinstall the previous known-good `.alfredworkflow` release (or disable `quote-feed` in Alfred).
+2. If you previously loaded quotes from a shell startup script (for example `~/.config/zsh/...`), re-enable it while the
+   workflow is disabled.
+3. If a source regression remains, revert the offending commit(s) under `workflows/quote-feed/` and `crates/quote-cli/`,
+   then revalidate and repack:
+   - `scripts/workflow-lint.sh --id quote-feed`
+   - `scripts/workflow-test.sh --id quote-feed`
+   - `scripts/workflow-pack.sh --id quote-feed --install`

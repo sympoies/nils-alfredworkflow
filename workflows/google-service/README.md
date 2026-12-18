@@ -91,7 +91,7 @@ cargo build -p nils-google-cli
 | `GOOGLE_DRIVE_DOWNLOAD_DIR` | No | `~/Downloads` | Optional download destination override for `gsd` download action. |
 | `GOOGLE_MAIL_SEARCH_MAX` | No | `25` | Max rows for `gsm search` results (range `1..500`). |
 | `GOOGLE_MAIL_LATEST_MAX` | No | `25` | Max rows for `gsm latest` and `gsm unread` results (range `1..500`). |
-| `GOOGLE_GS_SHOW_ALL_ACCOUNTS_UNREAD` | No | `0` | Show one extra unread summary row in `gs` root (`0=off`, `1=on`). |
+| `GOOGLE_GS_SHOW_ALL_ACCOUNTS_UNREAD` | No | `0` | Show the all-accounts unread summary row plus per-account unread rows for accounts with unread mail in `gs` root (`0=off`, `1=on`). |
 | `GOOGLE_AUTH_REMOVE_CONFIRM` | No | `1` | Require confirmation dialog before remove when possible. |
 
 ## Validation

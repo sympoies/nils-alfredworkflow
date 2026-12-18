@@ -31,27 +31,11 @@ Reference: [ALFRED_WORKFLOW_DEVELOPMENT.md](../../ALFRED_WORKFLOW_DEVELOPMENT.md
 - Re-run quick operator checks after any runtime/config change.
 - Recommended workflow check: `bash workflows/youtube-search/tests/smoke.sh`
 
-First-release support checklist:
-
-- Track missing-key errors separately from API/network failures.
-- If quota failures spike, lower default `YOUTUBE_MAX_RESULTS` and notify operators.
-- Keep fallback item titles/subtitles stable so support can match screenshots quickly.
-- Record a short incident note for each production-facing outage window.
-
 ## Rollback guidance
 
-Use this when API failures are sustained or workflow usability drops sharply.
-
-1. Stop rollout of new `youtube-search` artifacts (pause release/distribution link).
-2. Revert YouTube search changeset(s), including:
-   - `workflows/youtube-search/`
-   - `crates/youtube-cli/`
-   - workspace member changes in `Cargo.toml`
-   - docs updates tied to rollout (`crates/youtube-cli/docs/workflow-contract.md` and rollout references)
-3. Rebuild and validate rollback state:
-   - `scripts/workflow-lint.sh`
-   - `scripts/workflow-test.sh`
-   - `scripts/workflow-pack.sh --all`
-4. Publish known-good artifact set and post operator notice:
-   - Explain that `youtube-search` is temporarily disabled.
-   - Provide ETA/workaround and support contact path.
+1. Reinstall the previous known-good `.alfredworkflow` release (or disable `youtube-search` in Alfred).
+2. If a source regression remains, revert the offending commit(s) under `workflows/youtube-search/` and
+   `crates/youtube-cli/`, then revalidate and repack:
+   - `scripts/workflow-lint.sh --id youtube-search`
+   - `scripts/workflow-test.sh --id youtube-search`
+   - `scripts/workflow-pack.sh --id youtube-search --install`

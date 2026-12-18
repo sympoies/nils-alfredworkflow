@@ -38,7 +38,7 @@ Set these via Alfred's "Configure Workflow..." UI:
 
 | Keyword      | Behavior                                                                                                                                                    |
 | ------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `gg <query>` | Two-stage flow: first fetch Google suggestions, prepend an Enter-to-load direct-result row, then load Brave web results through `res::` autocomplete token. |
+| `gg <query>`, `google <query>` | Two-stage flow: first fetch Google suggestions, prepend an Enter-to-load direct-result row, then load Brave web results through `res::` autocomplete token. |
 | `gb <query>` | Direct Brave mode: call `brave-cli search` immediately and open selected URL.                                                                               |
 
 ## Advanced Runtime Parameters

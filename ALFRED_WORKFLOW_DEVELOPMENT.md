@@ -1,335 +1,156 @@
 # Alfred Workflow Development Standard
 
-## Purpose
+Repository-wide standards for developing, wiring, and troubleshooting Alfred workflows in `nils-alfredworkflow`.
 
-This document defines repository-wide Alfred workflow development and troubleshooting standards. Use this file for
-cross-workflow runtime rules and global operator playbooks.
+- For workflow-specific failures, env vars, and recovery steps, see `workflows/<workflow-id>/TROUBLESHOOTING.md`.
+- For workspace build, lint, and test commands, see [docs/MAINTENANCE.md](docs/MAINTENANCE.md).
+- For packaging, install modes, and macOS acceptance, see [docs/PACKAGING.md](docs/PACKAGING.md).
 
-## Documentation Ownership Model
+## Adding a new workflow
 
-### Layer 1: Global standards (this file)
-
-In scope:
-
-- Cross-workflow runtime behavior and standards (Script Filter contract, queue policy, Gatekeeper handling).
-- Shared troubleshooting procedures reusable across workflows.
-- Governance policy for documentation ownership and migration rules.
-
-Out of scope:
-
-- Workflow-specific API failure handling or workflow-specific variable semantics.
-- Workflow-specific smoke command variants that only apply to one workflow.
-
-### Layer 2: Workflow-local troubleshooting
-
-Location:
-
-- `workflows/<workflow-id>/TROUBLESHOOTING.md`
-
-In scope:
-
-- Workflow-specific `Quick operator checks`, `Common failures and actions`, `Validation`, and `Rollback guidance`.
-- Workflow-specific operator commands, runtime overrides, and known failure signatures.
-
-Out of scope:
-
-- Repository-wide standards duplicated verbatim across all workflows.
-
-### Layer 3: Development flow, packaging, and quality gates
-
-Location:
-
-- `DEVELOPMENT.md`
-- `docs/PACKAGING.md`
-
-In scope:
-
-- Build/lint/test/coverage commands and contribution gate expectations in `DEVELOPMENT.md`.
-- Packaging/install/macOS acceptance entrypoints in `docs/PACKAGING.md`.
-- CI-oriented quality requirements and commit-time checks.
-
-Out of scope:
-
-- Detailed troubleshooting knowledge base content.
-
-### No-duplication migration rule
-
-- During documentation migration, keep one canonical owner per operational fact.
-- Do not mirror workflow-specific details into this global file when the workflow-local docs already own them.
-- If content is stale, duplicated, or conflicts with workflow-local docs, remove it instead of copying it forward.
-- Reintroducing a central workflow-details encyclopedia is disallowed.
-- Keep file-level owner/retention decisions in the owning canonical docs (`README.md`, `DEVELOPMENT.md`,
-  `docs/PACKAGING.md`, and `docs/ARCHITECTURE.md`).
-
-## Troubleshooting Routing Policy
-
-- Use a two-layer troubleshooting route:
-  - Global standards and shared playbooks: `ALFRED_WORKFLOW_DEVELOPMENT.md`
-  - Workflow-specific runbooks: `workflows/<workflow-id>/TROUBLESHOOTING.md`
-- Routing rules:
-  1. Cross-workflow failures (Script Filter contract, queue policy, packaging wiring, Gatekeeper) start from global
-     standards.
-  2. Workflow-specific failures (keyword flow, workflow env vars, provider/API behavior) start from workflow-local
-     troubleshooting.
-  3. If scope is unclear, start global then jump to the workflow-local `Quick operator checks`.
-- Navigation shortcuts:
-  - List workflow-local troubleshooting docs: `rg --files workflows | rg 'TROUBLESHOOTING\.md$'`
-  - Open target runbook: `workflows/<workflow-id>/TROUBLESHOOTING.md`
-
-## Workflow Onboarding And Packaging Governance
-
-### Add a new workflow
-
-1. `scripts/workflow-new.sh --id <workflow-id>`
-2. Edit `workflows/<workflow-id>/workflow.toml`.
-3. Update `workflows/<workflow-id>/scripts/*.sh` adapters.
-4. Implement or reuse shared logic in `crates/workflow-common` where applicable.
-5. Validate and package:
+1. Scaffold with `scripts/workflow-new.sh --id <workflow-id>`.
+2. Edit `workflows/<workflow-id>/workflow.toml` and `workflows/<workflow-id>/src/info.plist.template`.
+3. Implement thin shell adapters under `workflows/<workflow-id>/scripts/` and keep domain logic in Rust crates.
+4. Validate and package:
    - `scripts/workflow-lint.sh --id <workflow-id>`
    - `scripts/workflow-test.sh --id <workflow-id>`
    - `scripts/workflow-pack.sh --id <workflow-id> --install`
 
-### Manifest contract
+### Manifest (`workflow.toml`) contract
 
-Required keys in `workflow.toml`:
-
-- `id`
-- `name`
-- `bundle_id`
-- `version`
-- `script_filter`
-- `action`
-
-Optional keys:
-
-- `rust_binary`
-- `assets`
-- `readme_source`
+- Required top-level keys: `id`, `name`, `bundle_id`, `version`, `script_filter`, `action`.
+- Optional top-level keys: `rust_binary`, `assets`, `readme_source`.
+- Standard tables: `[alfred]` (`min_alfred`, `min_macos`) and `[env]` (default workflow variables).
 
 ### README sync during packaging
 
-- `scripts/workflow-pack.sh` auto-syncs workflow README into packaged `info.plist` readme when
-  `workflows/<id>/README.md` exists.
-- `readme_source` can override the source path (relative to workflow root) when README is not at the default location.
-- Pack runs `nils-workflow-readme-cli convert` to copy README content into packaged `info.plist`.
-- Markdown tables are normalized during sync, so packaged Alfred readme should not contain `|---|` separators.
-- If README references local images (for example `./screenshot.png`), keep those files in workflow root so packaging can
-  stage them into `build/workflows/<id>/pkg/`.
-- Validation command:
+- `scripts/workflow-pack.sh` syncs `workflows/<id>/README.md` (or `readme_source` relative to the workflow root) into
+  the packaged `info.plist` readme using `cargo run -p nils-workflow-readme-cli -- convert` (binary:
+  `workflow-readme-cli`).
+- Markdown tables are converted into Alfred-friendly text so packaged `info.plist` readmes do not contain raw `|---|`
+  separators.
+- Keep any local image referenced by a workflow README (such as `./screenshot.png`) inside the workflow root so
+  packaging stages it into `build/workflows/<id>/pkg/`.
+- Spot-check converted output:
 
   ```bash
-  bash -c 'scripts/workflow-pack.sh --id codex-cli && \
+  scripts/workflow-pack.sh --id codex-cli && \
     plutil -convert json -o - build/workflows/codex-cli/pkg/info.plist \
       | jq -r ".readme" \
-      | rg -n "# Codex CLI - Alfred Workflow|\\|---\\|"'
+      | rg -n "# Codex CLI - Alfred Workflow|\\|---\\|"
   ```
 
-## Shared Troubleshooting Standards
-
-Use these standards in all workflow troubleshooting documents.
-
-### Required sections for each workflow troubleshooting file
-
-Every `workflows/<workflow-id>/TROUBLESHOOTING.md` must include:
-
-- `## Quick operator checks`
-- `## Common failures and actions`
-- `## Validation`
-- `## Rollback guidance`
-
-The four canonical sections are the contract. Two narrow exceptions are explicitly allowed:
-
-- `workflows/_template/TROUBLESHOOTING.md` may carry an additional `## Placeholder checklist` section to
-  guide authors when scaffolding a new workflow runbook from the template. This exception is template-only;
-  scaffolded copies must remove the section before shipping.
-- No other workflow runbook may add sections beyond the four canonical names.
+## Script Filter and runtime standards
 
 ### Script Filter JSON contract
 
-- Script Filter scripts must always return valid Alfred JSON, including failure paths.
-- Fallback errors should be non-actionable rows (`valid=false`) with clear operator guidance.
-- Keep payload arguments newline-safe for action-chain handoff.
-- When result items have stable `uid` values but workflow behavior requires the
-  emitted order to remain authoritative, set top-level `skipknowledge=true`.
-  Rust producers must use `Feedback::with_skip_knowledge(true)`. Do not place
-  `skipknowledge` on individual items; Alfred defines it on the feedback object.
-- Keep Alfred knowledge sorting enabled when usage-based reprioritization is an
-  intentional part of the workflow. Items without `uid` already retain emitted
-  order and do not need `skipknowledge`.
+- Script Filter scripts must always emit valid Alfred JSON, including on error paths.
+- Error rows should be non-actionable (`valid=false`) with clear guidance.
+- Keep payload `arg` values newline-safe for action-chain handoff.
+- When items carry stable `uid` values but emitted order must stay authoritative, set top-level `skipknowledge=true`
+  (`Feedback::with_skip_knowledge(true)` in Rust). Do not put `skipknowledge` on individual items.
+- Leave Alfred knowledge sorting enabled when usage-based reordering is desired; items without `uid` already keep
+  their emitted order.
 
 ### Preference projection status wording
 
-- Status rows for the external preference projection use the shared
-  `ProjectionDefaults` sentence; do not hand-write per-workflow hints.
-- Describe what is shown and what typing does ("Type a city to see its weather
-  instead."). Never say "override" or imply a query changes or saves a
-  preference. See `crates/workflow-common/docs/preference-projection-contract.md`.
+- Status rows for external preference projection use the shared `ProjectionDefaults` sentence in
+  `crates/workflow-common` rather than hand-written per-workflow copy.
+- State what is shown and what typing does (for example, `"Type a city to see its weather instead."`). Never say
+  "override" or imply that a query modifies saved preferences. See
+  [crates/workflow-common/docs/preference-projection-contract.md](crates/workflow-common/docs/preference-projection-contract.md).
 
-### `alfredfiltersresults` guardrail
+### `alfredfiltersresults` and `config.type` guardrails
 
-- Keep `alfredfiltersresults=false` when Script Filter output is fully controlled by script JSON.
-- Do not enable Alfred secondary filtering unless there is an explicit functional need.
-- Validation command:
+- Keep `alfredfiltersresults=false` when the script controls filtering and ranking.
+- Script Filter and script action nodes backed by external files must set `config.type=8` and a valid `scriptfile`.
+- Spot-check packaged plist:
 
   ```bash
   plutil -convert json -o - build/workflows/<workflow-id>/pkg/info.plist \
     | jq -e '(.objects[] | select(.type == "alfred.workflow.input.scriptfilter") | .config.alfredfiltersresults) == false'
   ```
 
-### `config.type` and `scriptfile` guardrail
+### Queue delay policy
 
-- Script Filter and script action nodes that use external files must set `config.type=8`.
-- Validate expected `scriptfile` wiring in installed `info.plist` before issue triage.
+- Search workflows follow the 1-second queue delay policy in
+  [docs/specs/script-filter-input-policy.md](docs/specs/script-filter-input-policy.md).
+- Check: `bash scripts/workflow-sync-script-filter-policy.sh --check --workflows <workflow-id>`
+- Apply: `bash scripts/workflow-sync-script-filter-policy.sh --apply --workflows <workflow-id>`
 
-### Script Filter queue policy
+### Hotkey trigger standard
 
-- Keep queue behavior synchronized with repository policy tooling.
-- Validation command:
-  - `bash scripts/workflow-sync-script-filter-policy.sh --check --workflows <workflow-id>`
-- Remediation command:
-  - `bash scripts/workflow-sync-script-filter-policy.sh --apply --workflows <workflow-id>`
-- Policy check scope:
-  - queue-delay fields for `object_uids`
-  - shared foundation wiring (`workflow_helper_loader`, search/CLI driver markers) for designated workflows
+- Every Script Filter must have its own dedicated unassigned hotkey trigger (`type = alfred.workflow.trigger.hotkey`,
+  `version = 2`, `config.hotkey = 0`, `config.hotmod = 0`) connected to that Script Filter and placed to its left in
+  `uidata` (for example `xpos = 70`, matching `ypos`).
+- Users can then bind shortcuts in Alfred's *Configure Workflow* UI without editing the graph.
+- Check (also run by `scripts/workflow-lint.sh`): `bash scripts/workflow-hotkey-policy.sh --check`
 
-### Customizable hotkey trigger standard
+### Ordered config list parsing
 
-- **Every Script Filter** in a workflow must have its own dedicated unassigned
-  ("empty") hotkey trigger wired to it, so users can bind a shortcut to any
-  entry point in Alfred's *Configure Workflow* UI without editing the workflow
-  graph. A workflow ships at least as many hotkey triggers as Script Filters.
-- This is a required principle for all new workflows and features, not just a
-  one-time backfill.
-- Contract for each hotkey trigger object:
-  - `type = alfred.workflow.trigger.hotkey`, object `version = 2`.
-  - Ship unassigned: `config.hotkey = 0` and `config.hotmod = 0`.
-  - Add a `connections` entry routing the hotkey object's uid to the Script
-    Filter uid it triggers (one hotkey per Script Filter).
-  - Place it left of its Script Filter in `uidata` (for example `xpos = 70`,
-    `ypos` matching the target Script Filter).
-- Validation/enforcement command (also part of `scripts/workflow-lint.sh`):
-  - `bash scripts/workflow-hotkey-policy.sh --check`
+- For comma- or newline-delimited lists (such as timezone IDs or language options), use `split_ordered_list` or
+  `parse_ordered_list_with` from `workflow_common` (`nils-workflow-common`).
+- Keep domain validation local to the workflow crate, preserve input order, and cover ordering in unit and smoke tests.
 
-### Shared Script Filter helper libraries (`scripts/lib`)
+## Shared shell helpers (`scripts/lib/`)
 
-- Shared Script Filter runtime helpers are:
-  - `scripts/lib/script_filter_query_policy.sh` (`sfqp_*`)
-  - `scripts/lib/script_filter_async_coalesce.sh` (`sfac_*`)
-- Shared foundation bootstrap helpers are:
-  - `scripts/lib/workflow_helper_loader.sh` (`wfhl_*`)
-  - `scripts/lib/script_filter_cli_driver.sh` (`sfcd_*`)
-  - `scripts/lib/workflow_smoke_helpers.sh`
-- Shared path resolver helper is:
-  - `scripts/lib/workflow_cli_resolver.sh` (`wfcr_*`)
-- Bundled runtime adapters that execute files under `../bin/*` must:
-  - source `workflow_cli_resolver.sh`
-  - resolve runtime candidates through `wfcr_resolve_binary`
-- Additional workflow runtime helpers may live in `scripts/lib/` (for example resolver/error/driver helpers) when they
-  are runtime mechanics rather than domain behavior.
-- `scripts/workflow-pack.sh` must stage `scripts/lib/*.sh` into packaged workflows at `scripts/lib/` via a deterministic
-  rule (no per-file ad hoc list).
-- Script Filter adapters should resolve packaged helper first, then local-repo fallback for development/tests.
-- If a required helper file cannot be resolved at runtime, emit a non-crashing Alfred error item (`valid=false`) and
-  exit successfully (`exit 0`).
-- Resolver policy validation command:
-  - `bash scripts/workflow-cli-resolver-audit.sh --check`
+`scripts/workflow-pack.sh` stages `scripts/lib/*.sh` automatically into every packaged workflow under `scripts/lib/`.
+Workflow scripts should resolve the packaged helper first, then fall back to the repo checkout for local tests, and
+emit a `valid=false` Alfred error item (`exit 0`) if a required helper is missing.
 
-### Path config expansion standard
+Current helpers in `scripts/lib/`:
 
-- Any workflow shell adapter that accepts path-like env overrides (for example `*_CLI_BIN`, `*_PATH`, `*_DIR`, `*_FILE`)
-  must normalize `~/...` via `wfcr_expand_home_path` before `-x`, `-f`, `-d`, or command execution checks.
-- Avoid local ad-hoc `~` expansion snippets in workflow scripts when `wfcr_expand_home_path` is available.
-- Rust config parsers for path-like env values must expand `~/...` (and keep behavior consistent with shell adapters)
-  before building `PathBuf` values.
+- **Loader & resolver**: `workflow_helper_loader.sh` (`wfhl_*`), `workflow_cli_resolver.sh` (`wfcr_*`)
+- **Script Filter drivers & guards**: `script_filter_query_policy.sh` (`sfqp_*`), `script_filter_async_coalesce.sh`
+  (`sfac_*`), `script_filter_search_driver.sh` (`sfsd_*`), `script_filter_cli_driver.sh` (`sfcd_*`),
+  `script_filter_error_json.sh` (`sfej_*`)
+- **Action helpers**: `workflow_action_copy.sh`, `workflow_action_open_url.sh`, `workflow_action_requery.sh`
+- **Catalog, versioning & tests**: `workflow_catalog.sh`, `codex_cli_version.sh`, `workflow_smoke_helpers.sh`
 
-### `scripts/lib` extraction boundary
+Key rules (full policy in [docs/specs/workflow-shared-foundations-policy.md](docs/specs/workflow-shared-foundations-policy.md)):
 
-- Extract to `scripts/lib` only when logic is both:
-  - Cross-workflow runtime mechanics (for example query normalization, cache/coalesce orchestration, binary resolver
-    plumbing, JSON-safe emitters).
-  - Repeated in multiple workflows with identical or near-identical behavior.
-- Keep local in workflow scripts when logic is:
-  - Product/domain semantics (API-specific error mapping, ranking, rendering phrasing, business policy).
-  - Workflow-specific UX behavior that intentionally diverges.
-- Prefer thin local adapters over generic mega-helpers: shared helpers should expose deterministic primitives, while
-  each workflow keeps its own domain rules and copy.
-- Canonical shared foundation extraction boundary and migration/rollback constraints:
-  - `docs/specs/workflow-shared-foundations-policy.md`
-- Lint enforcement hook for migrated workflow families:
-  - `bash scripts/workflow-shared-foundation-audit.sh --check`
+- **Extraction boundary**: share cross-workflow runtime mechanics only. Keep API mapping, ranking, domain copy, and
+  provider error wording local to each workflow.
+- **Binary resolution**: adapters executing `../bin/*` must resolve binaries via `wfcr_resolve_binary`
+  (`bash scripts/workflow-cli-resolver-audit.sh --check`).
+- **Path expansion**: expand `~/...` in path-like env overrides (`*_CLI_BIN`, `*_PATH`, `*_DIR`, `*_FILE`) with
+  `wfcr_expand_home_path` in shell adapters and match that behavior in Rust config parsers.
+- **Query policy (`sfqp_*`)**: normalize input with `sfqp_resolve_query_input` / `sfqp_trim`, guard short queries with
+  `sfqp_is_short_query`, and emit errors via `sfqp_emit_short_query_item_json`.
+- **Async coalesce & cache (`sfac_*` / `sfsd_run_search_flow`)**:
+  - Initialize with `sfac_init_context "<workflow-id>" "<fallback-cache-dir>"`.
+  - Keep `<PREFIX>_QUERY_CACHE_TTL_SECONDS` opt-in (default `0`) and settle window at `0` when Alfred's 1-second queue
+    delay is active. Default rerun interval is `0.4`.
+  - If a workflow opts into non-zero cache TTL, document the tradeoff in its README and smoke-test both cached and
+    uncached paths.
+- **Boundary audit**: `bash scripts/workflow-shared-foundation-audit.sh --check`
 
-### Ordered config list parsing standard
+## Troubleshooting standards
 
-- For workflow config/query lists that support comma/newline input (for example timezone IDs, language options), use the
-  shared parser from `nils-workflow-common`:
-  - `split_ordered_list`
-  - `parse_ordered_list_with`
-- Parsing rules are normative:
-  - separators: comma (`,`) and newline (`\\n`)
-  - trim per-token surrounding whitespace
-  - ignore empty tokens
-  - preserve non-empty token order exactly as provided
-- Keep domain validation local to each workflow crate (for example IANA timezone parse, wiki language-code validation);
-  shared parser owns tokenization/order only.
-- When both query list and config list are supported, query-over-config precedence must preserve source order unchanged.
-- Required coverage for workflows relying on ordered lists:
-  - unit tests for parser/validator edge cases
-  - workflow smoke assertions that emitted row order matches input/config order
+### Workflow runbook contract
 
-### `sfqp_*` query policy usage standard
+Every `workflows/<workflow-id>/TROUBLESHOOTING.md` must use these four sections (exact names):
 
-- Normalize input via `sfqp_resolve_query_input` and `sfqp_trim` before validation/backend calls.
-- Enforce short-query guardrails with `sfqp_is_short_query` and return operator guidance via
-  `sfqp_emit_short_query_item_json`.
-- Keep JSON error rows newline-safe and non-actionable through helper emitters.
+- `## Quick operator checks`
+- `## Common failures and actions`
+- `## Validation`
+- `## Rollback guidance`
 
-### `sfac_*` async coalesce usage standard
+Only `workflows/_template/TROUBLESHOOTING.md` may add `## Placeholder checklist` for scaffolding; remove it before
+shipping a new workflow.
 
-- Initialize workflow-scoped context before cache/coalesce operations:
-  - `sfac_init_context "<workflow-id>" "<fallback-cache-dir>"`
-- Resolve tunables with helper validators (avoid inline parsing):
-  - cache TTL: `sfac_resolve_positive_int_env "<PREFIX>_QUERY_CACHE_TTL_SECONDS" "0"`
-  - settle window: `sfac_resolve_non_negative_number_env "<PREFIX>_QUERY_COALESCE_SETTLE_SECONDS" "0"`
-  - rerun interval: `sfac_resolve_non_negative_number_env "<PREFIX>_QUERY_COALESCE_RERUN_SECONDS" "0.4"`
-- Async flow contract:
-  1. Shared driver (`sfsd_run_search_flow`) checks cache before settle-window final-query coalescing.
-  2. For live-typing suggest/search Script Filters, keep default cache TTL at `0` to avoid stale prefix hits.
-  3. If Alfred already provides the repository-standard 1 second Script Filter queue delay, keep the default settle
-     window at `0` to avoid double waiting for pasted/final queries.
-  4. Shared coalesce helper must remain queue-safe when enabled: settle-window checks are non-blocking and require the
-     latest query to remain unchanged for `settle` seconds.
-  5. If query is not final yet, return pending row via `sfac_emit_pending_item_json` with `rerun`.
-  6. On backend completion, write cache via `sfac_store_cache_result` for both success (`ok`) and error (`err`) paths.
+### Installed-workflow debug checklist (macOS)
 
-### `sfsd_run_search_flow` cache policy standard
+1. Reinstall the latest package (`scripts/workflow-pack.sh --id <workflow-id> --install`, or `--install-only` to reuse
+   the latest build in `dist/`).
+2. Find the installed workflow directory in Alfred preferences by `bundleid`.
+3. Inspect the installed `info.plist` (`type`, `scriptfile`, `connections`).
+4. Run the installed script directly from that directory to isolate Alfred UI behavior.
+5. Verify action-chain payload handoff with exact query/`arg` inputs.
 
-- Workflows using `sfsd_run_search_flow` must treat `<PREFIX>_QUERY_CACHE_TTL_SECONDS` as opt-in.
-- Do not hardcode non-zero TTL defaults in workflow scripts; rely on shared default `0`.
-- If enabling non-zero TTL for a workflow:
-  - Document the tradeoff in workflow `README.md` advanced runtime section.
-  - Add smoke coverage for both paths:
-    - default/unset TTL does not cache repeated same-query calls.
-    - explicit non-zero TTL does cache repeated same-query calls.
+### Gatekeeper and quarantine (macOS)
 
-### Workflow package/install command standard (macOS)
-
-- Rebuild and install latest artifact:
-  `scripts/workflow-pack.sh --id <workflow-id> --install`.
-- Install latest already-built artifact from `dist/` without rebuilding:
-  `scripts/workflow-pack.sh --id <workflow-id> --install-only`.
-- Keep troubleshooting docs aligned to `scripts/workflow-pack.sh` options; removed wrappers must not be reintroduced.
-
-### Installed-workflow debug checklist
-
-1. Confirm the latest package was installed (`scripts/workflow-pack.sh --id <workflow-id> --install`).
-2. Locate installed workflow directory by bundle id in Alfred preferences.
-3. Inspect installed `info.plist` node runtime wiring (`type`, `scriptfile`, `connections`).
-4. Execute installed scripts directly from workflow directory to isolate Alfred UI factors.
-5. Reproduce and verify action-chain payload handoff with exact query/arg values.
-
-### Gatekeeper and quarantine handling (macOS)
-
-If a bundled binary is blocked by Gatekeeper (`Not Opened` / `Apple could not verify`):
+If macOS blocks a bundled binary (`Not Opened` / `Apple could not verify`):
 
 ```bash
 WORKFLOW_DIR="$(for p in "$HOME"/Library/Application\ Support/Alfred/Alfred.alfredpreferences/workflows/*/info.plist; do
@@ -342,76 +163,39 @@ done | head -n1)"
 xattr -dr com.apple.quarantine "$WORKFLOW_DIR"
 ```
 
-### Generic rollback principles
+### Rollback basics
 
-1. Stop rollout/distribution of the affected workflow.
-2. Revert workflow-specific code and workflow-specific docs in one rollback changeset.
-3. Rebuild and run repository validation gates (`scripts/workflow-lint.sh`, `scripts/workflow-test.sh`, packaging
-   checks).
-4. Republish known-good artifact and notify operators with scope/ETA.
+1. Revert the offending workflow code and doc changes together.
+2. Run `scripts/workflow-lint.sh`, `scripts/workflow-test.sh`, and `scripts/workflow-pack.sh --id <workflow-id>`.
+3. Reinstall or publish the known-good `.alfredworkflow` package.
 
-### Shared foundation rollout operations
+## Workflow-local runbooks
 
-- Canonical staged rollout guide:
-  - `docs/specs/workflow-shared-foundations-policy.md`
-- Required rollout checkpoints:
-  - canary workflows pass before promotion.
-  - promotion criteria are recorded before each rollout stage.
-  - stop condition triggers require immediate revert to known-good paths/artifacts.
+All workflows under `workflows/` (sorted alphabetically):
 
-## Troubleshooting Documentation Map
-
-### Global standards
-
-- Cross-workflow runtime and troubleshooting standards are defined in this file:
-  - `ALFRED_WORKFLOW_DEVELOPMENT.md`
-- Canonical shared foundation policy:
-  - `docs/specs/workflow-shared-foundations-policy.md`
-
-### Workflow-local runbooks
-
-Ground truth for the workflow set is `ls workflows/`. The list below is sorted alphabetically and must include every
-non-removed workflow directory.
-
-- `workflows/_template/TROUBLESHOOTING.md`
-- `workflows/bangumi-search/TROUBLESHOOTING.md`
-- `workflows/bilibili-search/TROUBLESHOOTING.md`
-- `workflows/cambridge-dict/TROUBLESHOOTING.md`
-- `workflows/codex-cli/TROUBLESHOOTING.md`
-- `workflows/epoch-converter/TROUBLESHOOTING.md`
-- `workflows/forge-inbox/TROUBLESHOOTING.md`
-- `workflows/google-search/TROUBLESHOOTING.md`
-- `workflows/google-service/TROUBLESHOOTING.md`
-- `workflows/imdb-search/TROUBLESHOOTING.md`
-- `workflows/market-expression/TROUBLESHOOTING.md`
-- `workflows/multi-timezone/TROUBLESHOOTING.md`
-- `workflows/netflix-search/TROUBLESHOOTING.md`
-- `workflows/open-project/TROUBLESHOOTING.md`
-- `workflows/quote-feed/TROUBLESHOOTING.md`
-- `workflows/randomer/TROUBLESHOOTING.md`
-- `workflows/spotify-search/TROUBLESHOOTING.md`
-- `workflows/steam-search/TROUBLESHOOTING.md`
-- `workflows/weather/TROUBLESHOOTING.md`
-- `workflows/wiki-search/TROUBLESHOOTING.md`
-- `workflows/youtube-search/TROUBLESHOOTING.md`
-
-### Reference policy
-
-- Active maintainer entry-point documents (`AGENTS.md`, `TROUBLESHOOTING.md`, `DEVELOPMENT.md`,
-  `docs/PACKAGING.md`, `docs/ARCHITECTURE.md`, and
-  `workflows/<workflow-id>/README.md`) must link to:
-  - `ALFRED_WORKFLOW_DEVELOPMENT.md` for global standards.
-  - `workflows/<workflow-id>/TROUBLESHOOTING.md` for workflow-specific operations.
-- `README.md` stays user-facing and should route to `TROUBLESHOOTING.md`, not directly to maintainer-only guides.
-
-## Rollout Rehearsal Checklist
-
-A maintainer should complete the following flow in under three minutes:
-
-1. Open `README.md` and follow troubleshooting navigation to global standards.
-2. Jump from workflow README to local `TROUBLESHOOTING.md`.
-3. Confirm rollback path in the target workflow's `Rollback guidance` section is actionable.
+- [workflows/_template/TROUBLESHOOTING.md](workflows/_template/TROUBLESHOOTING.md)
+- [workflows/bangumi-search/TROUBLESHOOTING.md](workflows/bangumi-search/TROUBLESHOOTING.md)
+- [workflows/bilibili-search/TROUBLESHOOTING.md](workflows/bilibili-search/TROUBLESHOOTING.md)
+- [workflows/cambridge-dict/TROUBLESHOOTING.md](workflows/cambridge-dict/TROUBLESHOOTING.md)
+- [workflows/codex-cli/TROUBLESHOOTING.md](workflows/codex-cli/TROUBLESHOOTING.md)
+- [workflows/epoch-converter/TROUBLESHOOTING.md](workflows/epoch-converter/TROUBLESHOOTING.md)
+- [workflows/forge-inbox/TROUBLESHOOTING.md](workflows/forge-inbox/TROUBLESHOOTING.md)
+- [workflows/google-search/TROUBLESHOOTING.md](workflows/google-search/TROUBLESHOOTING.md)
+- [workflows/google-service/TROUBLESHOOTING.md](workflows/google-service/TROUBLESHOOTING.md)
+- [workflows/imdb-search/TROUBLESHOOTING.md](workflows/imdb-search/TROUBLESHOOTING.md)
+- [workflows/market-expression/TROUBLESHOOTING.md](workflows/market-expression/TROUBLESHOOTING.md)
+- [workflows/multi-timezone/TROUBLESHOOTING.md](workflows/multi-timezone/TROUBLESHOOTING.md)
+- [workflows/netflix-search/TROUBLESHOOTING.md](workflows/netflix-search/TROUBLESHOOTING.md)
+- [workflows/open-project/TROUBLESHOOTING.md](workflows/open-project/TROUBLESHOOTING.md)
+- [workflows/quote-feed/TROUBLESHOOTING.md](workflows/quote-feed/TROUBLESHOOTING.md)
+- [workflows/randomer/TROUBLESHOOTING.md](workflows/randomer/TROUBLESHOOTING.md)
+- [workflows/spotify-search/TROUBLESHOOTING.md](workflows/spotify-search/TROUBLESHOOTING.md)
+- [workflows/steam-search/TROUBLESHOOTING.md](workflows/steam-search/TROUBLESHOOTING.md)
+- [workflows/weather/TROUBLESHOOTING.md](workflows/weather/TROUBLESHOOTING.md)
+- [workflows/wiki-search/TROUBLESHOOTING.md](workflows/wiki-search/TROUBLESHOOTING.md)
+- [workflows/youtube-search/TROUBLESHOOTING.md](workflows/youtube-search/TROUBLESHOOTING.md)
 
 ## Validation
 
-- `rg -n "Troubleshooting|Validation|Rollback guidance" workflows/*/TROUBLESHOOTING.md`
+- Runbook headings check: `rg -n "^## (Quick operator checks|Common failures and actions|Validation|Rollback guidance)$" workflows/*/TROUBLESHOOTING.md`
+- Placement and markdown checks: `bash scripts/docs-placement-audit.sh --strict && bash scripts/ci/markdownlint-audit.sh --strict`

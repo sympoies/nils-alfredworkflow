@@ -9,6 +9,7 @@ Run from repository root.
 ```bash
 # Required scripts and runtime metadata
 ls -l \
+  scripts/lib/codex_cli_version.sh \
   workflows/codex-cli/scripts/script_filter.sh \
   workflows/codex-cli/scripts/action_open.sh \
   workflows/codex-cli/scripts/lib/codex_cli_runtime.sh
@@ -20,8 +21,8 @@ command -v codex-cli || true
 # Script filter should always return Alfred JSON rows (success or mapped error row)
 bash workflows/codex-cli/scripts/script_filter.sh "help" | jq -e '.items | type == "array"'
 
-# Confirm pinned runtime metadata used by packaging/runtime docs
-sed -n '1,120p' workflows/codex-cli/scripts/lib/codex_cli_runtime.sh
+# Confirm canonical pinned runtime metadata (workflows/codex-cli/scripts/lib/codex_cli_runtime.sh delegates to it)
+sed -n '1,45p' scripts/lib/codex_cli_version.sh
 ```
 
 ## Common failures and actions
@@ -31,7 +32,7 @@ sed -n '1,120p' workflows/codex-cli/scripts/lib/codex_cli_runtime.sh
 | `codex-cli binary not found` row                  | Bundled binary missing and no usable fallback | Re-package workflow (`scripts/workflow-pack.sh --id codex-cli`) or set `CODEX_CLI_BIN` to an executable absolute path.            |
 | Local `auth save`/`auth remove`/`auth use` actions fail | Secret directory is unset/unwritable          | With `CODEX_AUTH_REMOTE_SSH` unset, set `CODEX_SECRET_DIR` to a writable directory (for example `~/.config/codex_secrets`), then retry. |
 | Remote `auth login`/`auth save`/`auth remove` is disabled | Intentional access-only replica boundary | Manage login and saved profiles on the configured authority; use remote `cxau` only to sync an access-only profile to the replica. |
-| Remote `cxau` fails without switching | Replica helper is missing/busy, the SSH authority is unreachable, or the profile is absent | Install the sympoies-infra replica helper, confirm `CODEX_AUTH_REMOTE_SSH`, and retry. Exit 75 means another shell/launchd/Alfred writer owns the shared lock. Remote mode never falls back to local `auth use`. |
+| Remote `cxau` fails without switching | Replica helper is missing/busy, the SSH authority is unreachable, or the profile is absent | Install or configure the remote replica helper (`CODEX_AUTH_PEER_PULL_BIN`), confirm `CODEX_AUTH_REMOTE_SSH`, and retry. Exit 75 means another shell/launchd/Alfred writer owns the shared lock. Remote mode never falls back to local `auth use`. |
 | `diag`/`cxda result` looks stale                  | Diag cache still within TTL                   | Temporarily set `CODEX_DIAG_CACHE_TTL_SECONDS=0`, rerun query, then restore default (`300`).                                      |
 | `diag` requests appear blocked too long           | Contention on refresh lock                    | Reduce contention and verify `CODEX_DIAG_CACHE_BLOCK_WAIT_SECONDS` (default `15`).                                                |
 | macOS blocks bundled executable                   | Quarantine attribute on packaged binary       | Re-import workflow and retry. If needed, clear quarantine on installed workflow bundle per root troubleshooting policy.           |

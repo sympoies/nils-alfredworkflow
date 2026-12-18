@@ -1,65 +1,57 @@
-# Workflow Script Refactor Contract
+# Workflow Script Contract
 
-> Status: frozen — post-Sprint-3 deliverable; the rules below are not relaxed without an explicit successor spec.
+> Status: frozen — rules below are enforced by `scripts/workflow-shared-foundation-audit.sh --check` and are not
+> relaxed without an explicit successor spec.
 
 ## Scope
 
-This contract freezes Sprint 3 shared-lane behavior for Task 3.1, Task 3.2, and Task 3.4:
+Governs workflow shell script entrypoints, shared helper usage, required non-manifest hooks, and non-orphan enforcement
+across `workflows/<id>/scripts/*.sh`.
 
-- Build a workflow script inventory from workflow manifests.
-- Standardize shared helper-loader and script-filter runtime mechanics.
-- Enforce non-orphan checks in lint while preserving required non-manifest hooks.
+## Canonical entrypoint contract
 
-## Canonical Entrypoint Contract
-
-1. Every workflow must keep canonical manifest entrypoint declarations in `workflows/<id>/workflow.toml`:
+1. Every workflow declares its primary entrypoints in `workflows/<id>/workflow.toml`:
    - `script_filter = "..."`
    - `action = "..."`
-2. Runtime script files under `workflows/<id>/scripts/*.sh` are allowed only when at least one of the following is true:
-   - It is a manifest entrypoint.
-   - It is referenced by workflow plist script objects (`./scripts/*.sh`).
-   - It is referenced by another workflow runtime script.
-3. Files that match none of the above are treated as orphan scripts and fail `bash scripts/workflow-shared-foundation-audit.sh --check`.
+2. A script under `workflows/<id>/scripts/*.sh` is valid only when at least one of the following holds:
+   - It is declared in `workflow.toml`.
+   - It is referenced by `workflows/<id>/src/info.plist.template` (`./scripts/*.sh`).
+   - It is referenced by another script under `workflows/<id>/scripts/` or `workflows/<id>/tests/`.
+   - It is a recognized packaging hook (`prepare_package.sh`) or explicitly exempted non-runtime utility (for example
+     `workflows/weather/scripts/generate_weather_icons.sh`).
+3. Unreferenced scripts are treated as orphans and fail `bash scripts/workflow-shared-foundation-audit.sh --check`.
 
-## Shared Helper Stack Requirements
+## Shared helper stack
 
 ### Loader and helper resolution
 
-- Script filters/actions must source `workflow_helper_loader.sh`.
-- Required helpers must be loaded through `wfhl_source_required_helper`.
-- Legacy per-script helper-missing branches should be replaced with shared helper primitives.
+- Workflow scripts source `scripts/lib/workflow_helper_loader.sh` and load required helpers via `wfhl_source_helper`
+  (or `wfhl_source_required_helper`).
 
-### Script-filter runtime drivers
+### Script Filter runtime drivers
 
-- Search-family script filters must use:
-  - `script_filter_query_policy.sh`
-  - `script_filter_async_coalesce.sh`
-  - `script_filter_search_driver.sh`
-- Non-search script filters must use `script_filter_cli_driver.sh`.
+- Search-family Script Filters use `script_filter_query_policy.sh`, `script_filter_async_coalesce.sh`, and
+  `script_filter_search_driver.sh`.
+- Non-search Script Filters use `script_filter_cli_driver.sh`.
 
 ### Action wrappers
 
-- URL open actions must route through `scripts/lib/workflow_action_open_url.sh`.
-- Clipboard actions must route through `scripts/lib/workflow_action_copy.sh`.
+- URL-open actions route through `scripts/lib/workflow_action_open_url.sh`.
+- Clipboard-copy actions route through `scripts/lib/workflow_action_copy.sh`.
 
-## Required Non-Manifest Scripts (Task 3.4)
+## Required non-manifest scripts
 
-The following scripts are required by workflow packaging/tests and must remain present:
+These scripts are required by workflow wiring, packaging, or smoke tests and must remain present and executable:
 
-| File | Required reason | Usage evidence |
-| --- | --- | --- |
-| `workflows/google-search/scripts/script_filter_direct.sh` | Direct-search entrypoint is still wired in workflow plist and smoke coverage. | `workflows/google-search/src/info.plist.template` and `workflows/google-search/tests/smoke.sh` reference `script_filter_direct.sh`. |
-| `workflows/codex-cli/scripts/prepare_package.sh` | Packaging hook is consumed by workflow pack flow and codex-cli smoke tests. | `scripts/workflow-pack.sh` and `workflows/codex-cli/tests/smoke.sh` call `prepare_package.sh`. |
+| File | Why it is required |
+| --- | --- |
+| `workflows/google-search/scripts/script_filter_direct.sh` | Direct-search (`gb`) Script Filter wired in `workflows/google-search/src/info.plist.template` and tested in `workflows/google-search/tests/smoke.sh`. |
+| `workflows/codex-cli/scripts/prepare_package.sh` | Packaging hook called by `scripts/workflow-pack.sh` and tested in `workflows/codex-cli/tests/smoke.sh`. |
 
-Removing either file is a regression and must fail validation.
+## Enforcement
 
-## Non-Orphan Enforcement
+`scripts/workflow-lint.sh` runs `bash scripts/workflow-shared-foundation-audit.sh --check` by default to verify:
 
-`bash scripts/workflow-shared-foundation-audit.sh --check` is the enforcement gate and must:
-
-1. Validate shared-foundation wiring and driver usage for migrated scripts.
-2. Fail when required non-manifest hook scripts are missing/non-executable.
-3. Fail when new orphan workflow scripts appear.
-4. Keep a documented exemption list for utility scripts that are intentionally non-runtime.
-
-`scripts/workflow-lint.sh` must keep this audit in its default lint path so orphan checks run in normal developer/CI lint entrypoints.
+1. Shared-foundation loader and driver wiring on migrated scripts.
+2. Presence and executability of required non-manifest hook scripts.
+3. Absence of orphan workflow scripts outside the documented exemption list.

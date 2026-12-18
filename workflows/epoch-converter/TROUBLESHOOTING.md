@@ -33,17 +33,10 @@ Reference: [ALFRED_WORKFLOW_DEVELOPMENT.md](../../ALFRED_WORKFLOW_DEVELOPMENT.md
 
 ## Rollback guidance
 
-Use this when conversion output is incorrect or workflow is unstable.
-
-1. Stop rollout of new `epoch-converter` artifacts (pause release/distribution link).
-2. Disable/remove installed `epoch-converter` workflow from Alfred.
-3. Re-enable the previous `snooze92.epoch.converter` workflow (or re-import previous known-good `.alfredworkflow`).
-4. Revert epoch-converter changeset(s), including:
-   - `workflows/epoch-converter/`
-   - `crates/epoch-cli/`
-   - workspace member update in `Cargo.toml`
-   - related docs updates (`crates/epoch-cli/docs/workflow-contract.md`, workflow guides)
-5. Rebuild and validate rollback state:
-   - `scripts/workflow-lint.sh`
-   - `scripts/workflow-test.sh`
-   - `scripts/workflow-pack.sh --all`
+1. Reinstall the previous known-good `.alfredworkflow` release, or disable `epoch-converter` in Alfred and re-enable
+   the legacy `snooze92.epoch.converter` workflow if still installed.
+2. If a source regression remains, revert the offending commit(s) under `workflows/epoch-converter/` and
+   `crates/epoch-cli/`, then revalidate and repack:
+   - `scripts/workflow-lint.sh --id epoch-converter`
+   - `scripts/workflow-test.sh --id epoch-converter`
+   - `scripts/workflow-pack.sh --id epoch-converter --install`

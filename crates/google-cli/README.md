@@ -31,9 +31,9 @@ cargo run -p nils-google-cli -- auth credentials set \
 Login account (remote flow):
 
 ```bash
-cargo run -p nils-google-cli -- --json auth add you@example.com --remote --step 1
+cargo run -p nils-google-cli -- --output json auth add you@example.com --remote --step 1
 # Open result.authorization_url, then run step 2:
-cargo run -p nils-google-cli -- --json auth add you@example.com \
+cargo run -p nils-google-cli -- --output json auth add you@example.com \
   --remote --step 2 \
   --state "<state>" \
   --code "<code>"
@@ -42,7 +42,7 @@ cargo run -p nils-google-cli -- --json auth add you@example.com \
 Validate account status:
 
 ```bash
-cargo run -p nils-google-cli -- --json auth status -a you@example.com
+cargo run -p nils-google-cli -- --output json auth status -a you@example.com
 ```
 
 ## Command Help
@@ -69,21 +69,23 @@ cargo run -p nils-google-cli -- calendar --help
 
 ## Output Contract
 
-- Default output: human-readable native text for direct terminal usage.
-- `--plain`: stable plain text without the JSON envelope.
-- `--json`: repository envelope with `schema_version`, `command`, `ok`, and exactly one of `result` or `error`.
+- `--output <human|json|plain>` (global flag, default: `human`):
+  - `human`: human-readable native text for direct terminal usage.
+  - `plain`: stable plain text without the JSON envelope.
+  - `json`: `cli-envelope@v1` JSON (`schema_version`, `command`, `ok`, and `result` or `error`).
 - `stderr`: deterministic user/runtime error text for non-JSON runs.
 - Exit codes: `0` success, `1` runtime failure, `2` user/input/config error.
 
 ## Standards Status
 
 - README/command docs: compliant.
-- JSON service envelope (`schema_version/command/ok`): implemented.
+- JSON service envelope (`schema_version/command/ok`): implemented via `--output json`.
 - Default human-readable mode: implemented.
 
 ## Documentation
 
 - [`docs/README.md`](docs/README.md)
+- [`docs/workflow-contract.md`](docs/workflow-contract.md)
 - [`docs/auth-setup-guide.md`](docs/auth-setup-guide.md)
 - [`docs/auth.md`](docs/auth.md)
 - [`docs/gmail.md`](docs/gmail.md)
@@ -96,4 +98,5 @@ cargo run -p nils-google-cli -- calendar --help
 - `cargo run -p nils-google-cli -- auth --help`
 - `cargo run -p nils-google-cli -- gmail --help`
 - `cargo run -p nils-google-cli -- drive --help`
+- `cargo run -p nils-google-cli -- calendar --help`
 - `cargo test -p nils-google-cli`

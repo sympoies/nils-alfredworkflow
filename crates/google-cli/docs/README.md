@@ -1,21 +1,12 @@
 # nils-google-cli docs
 
-Crate-local documentation index for `nils-google-cli`.
+Documentation index for `nils-google-cli` (`auth`, `gmail`, `drive`, and `calendar`).
 
-## Ownership
+## Documents
 
-- Owning crate: `nils-google-cli`
-
-## Intended Readers
-
-- Maintainers responsible for native Google auth, Gmail, Drive, and Calendar runtime behavior.
-- Contributors changing OAuth flows, account persistence, or direct CLI contracts.
-
-## Canonical Documents
-
-- [`../README.md`](../README.md): crate purpose, commands, runtime configuration, and validation.
-- [`workflow-contract.md`](workflow-contract.md): per-subcommand JSON envelope, reserved error codes, account
-  resolution, env vars, and exit-code semantics for `auth`/`gmail`/`drive`.
+- [`../README.md`](../README.md): crate overview, commands, environment variables, and validation.
+- [`workflow-contract.md`](workflow-contract.md): JSON envelope, reserved error codes, account resolution, env vars, and
+  exit codes for `auth`/`gmail`/`drive`/`calendar`.
 - [`auth-setup-guide.md`](auth-setup-guide.md): end-to-end OAuth setup and multi-account operator guide.
 - [`auth.md`](auth.md): auth command scope, storage model, and troubleshooting.
 - [`gmail.md`](gmail.md): Gmail command surface and native runtime notes.

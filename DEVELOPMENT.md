@@ -43,6 +43,7 @@ the [`maintenance reference`](docs/MAINTENANCE.md).
 
 | Need | Canonical document |
 | --- | --- |
+| Full documentation map | [`docs/README.md`](docs/README.md) |
 | Setup, build, lint, test, and coverage commands | [`docs/MAINTENANCE.md`](docs/MAINTENANCE.md) |
 | Toolchain and external dependencies | [`BINARY_DEPENDENCIES.md`](BINARY_DEPENDENCIES.md) |
 | Workflow runtime and Script Filter standards | [`ALFRED_WORKFLOW_DEVELOPMENT.md`](ALFRED_WORKFLOW_DEVELOPMENT.md) |

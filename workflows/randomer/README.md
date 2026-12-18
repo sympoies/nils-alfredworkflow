@@ -8,8 +8,11 @@ Generate random values by format and copy them directly from Alfred.
 
 ## Keywords
 
-- `rr`
-- `rrv`
+| Keyword | Behavior |
+| --- | --- |
+| `rr`, `random` | List supported formats with a sample value (Enter copies sample; Cmd+Enter opens 10 values). |
+| `rrv` | Filter format names and open 10 generated values for the selected format. |
+| `rrvv` | Generate 10 values for the selected format directly (for example `rrvv uuid`). |
 
 ## Behavior
 

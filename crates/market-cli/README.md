@@ -6,10 +6,10 @@ CLI backend for market data (`fx`, `crypto`) and market-expression workflow supp
 
 | Command | Options | Description |
 | --- | --- | --- |
-| `market-cli fx` | `--base <BASE> --quote <QUOTE> --amount <AMOUNT>` | Query fiat exchange rate (Frankfurter). |
-| `market-cli crypto` | `--base <BASE> --quote <QUOTE> --amount <AMOUNT>` | Query crypto spot price (Coinbase primary, Kraken fallback). |
-| `market-cli expr` | `--query <QUERY> [--default-fiat <DEFAULT_FIAT>]` | Evaluate market expressions and return Alfred Script Filter JSON. |
-| `market-cli favorites` | `[--list <LIST>] [--default-fiat <DEFAULT_FIAT>] [--preference-projection-file <PATH>] [--output <MODE> \| --json]` | Render the empty-query market prompt row plus non-actionable favorite quote rows for the `market-expression` workflow. |
+| `market-cli fx` | `--base <BASE> --quote <QUOTE> --amount <AMOUNT> [--output <human\|json\|alfred-json>]` | Query fiat exchange rate (Frankfurter primary, FloatRates fallback). |
+| `market-cli crypto` | `--base <BASE> --quote <QUOTE> --amount <AMOUNT> [--output <human\|json\|alfred-json>]` | Query crypto spot price (Coinbase primary, Kraken fallback). |
+| `market-cli expr` | `--query <QUERY> [--default-fiat <DEFAULT_FIAT>] [--output <human\|json\|alfred-json>]` | Evaluate market expressions (default: `alfred-json`). |
+| `market-cli favorites` | `[--list <LIST>] [--default-fiat <DEFAULT_FIAT>] [--preference-projection-file <PATH>] [--output <human\|json\|alfred-json>]` | Render the empty-query prompt row plus non-actionable favorite quote rows (default: `alfred-json`). |
 
 ## Environment Variables
 
@@ -34,8 +34,11 @@ CLI backend for market data (`fx`, `crypto`) and market-expression workflow supp
 
 ## Output Contract
 
-- `fx` / `crypto`: deterministic JSON object on `stdout`.
-- `expr` / `favorites`: Alfred Script Filter JSON on `stdout` by default.
+- All four subcommands accept `--output <human|json|alfred-json>`:
+  - `fx` / `crypto`: default to `human`; `--output json` prints a `cli-envelope@v1` JSON object;
+    `--output alfred-json` prints Alfred Script Filter JSON.
+  - `expr` / `favorites`: default to `alfred-json`; `--output json` prints a `cli-envelope@v1` JSON object with the
+    Alfred payload under `result`; `--output human` prints readable text.
 - `favorites` output starts with a non-actionable prompt row, then one non-actionable quote row per favorite symbol/pair.
 - Favorite quote rows render `1 <BASE> = <PRICE> <QUOTE>` when pricing succeeds.
 - If a favorite quote cannot be resolved, that row degrades to a symbol/pair hint instead of failing the whole empty-query payload.
@@ -45,8 +48,7 @@ CLI backend for market data (`fx`, `crypto`) and market-expression workflow supp
 - `favorites` is the empty-query companion to `expr`:
   when `MARKET_FAVORITES_ENABLED` is on, workflow `mx` calls `favorites`;
   `mx <expression>` still calls `expr`.
-- `favorites --json` returns the service envelope with the Alfred payload nested under `result`.
-- `stderr`: user/runtime error text.
+- `stderr`: user/runtime error text for non-JSON modes.
 - Exit codes: `0` success, `1` runtime/provider error, `2` user/input error.
 
 ### Provider stack (no API key)
@@ -67,8 +69,9 @@ CLI backend for market data (`fx`, `crypto`) and market-expression workflow supp
 ## Standards Status
 
 - README/command docs: compliant.
-- JSON service envelope (`schema_version/command/ok`): not yet migrated.
-- Default human-readable mode: partially migrated (still JSON-first for `fx/crypto`).
+- JSON service envelope (`cli-envelope@v1`, `schema_version/command/ok`): implemented across `fx`, `crypto`, `expr`,
+  and `favorites` via `--output json`.
+- Human-readable mode: implemented across all four subcommands (default for `fx`/`crypto`; selectable via `--output human` for `expr`/`favorites`).
 
 ## Documentation
 

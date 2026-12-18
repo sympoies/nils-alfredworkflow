@@ -77,14 +77,9 @@ Bootstrap logs are stored under:
 
 ## Rollback guidance
 
-Use this when anti-bot/cookie/network volatility makes the workflow unstable.
-
-1. Stop rollout of new `cambridge-dict` artifacts.
-2. Revert Cambridge workflow changeset(s), including:
-   - `workflows/cambridge-dict/`
-   - `crates/cambridge-cli/docs/workflow-contract.md`
-   - docs updates in `README.md`, `TROUBLESHOOTING.md`, and `ALFRED_WORKFLOW_DEVELOPMENT.md` (if changed)
-3. Rebuild and validate rollback state:
-   - `scripts/workflow-lint.sh`
-   - `scripts/workflow-test.sh`
-   - `scripts/workflow-pack.sh --all`
+1. Reinstall the previous known-good `.alfredworkflow` release (or disable `cambridge-dict` in Alfred).
+2. If a source regression remains, revert the offending commit(s) under `workflows/cambridge-dict/` and
+   `crates/cambridge-cli/`, then revalidate and repack:
+   - `scripts/workflow-lint.sh --id cambridge-dict`
+   - `scripts/workflow-test.sh --id cambridge-dict`
+   - `scripts/workflow-pack.sh --id cambridge-dict --install`

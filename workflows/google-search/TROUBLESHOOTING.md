@@ -35,27 +35,11 @@ Reference: [ALFRED_WORKFLOW_DEVELOPMENT.md](../../ALFRED_WORKFLOW_DEVELOPMENT.md
 - Re-run quick operator checks after any runtime/config change.
 - Recommended workflow check: `bash workflows/google-search/tests/smoke.sh`
 
-First-release support checklist:
-
-- Track missing-key, quota/rate-limit, and API/network errors separately.
-- If quota/rate-limit errors spike, lower default `BRAVE_MAX_RESULTS` and notify operators.
-- Keep fallback titles/subtitles stable so support can match screenshots quickly.
-- Record short incident notes for each production-facing outage window.
-
 ## Rollback guidance
 
-Use this when Brave API failures are sustained or workflow usability drops sharply.
-
-1. Stop rollout of new `google-search` artifacts (pause release/distribution link).
-2. Revert Google-search changeset(s), including:
-   - `workflows/google-search/`
-   - `crates/brave-cli/`
-   - workspace member changes in `Cargo.toml`
-   - docs updates tied to rollout (`crates/brave-cli/docs/workflow-contract.md` and rollout references)
-3. Rebuild and validate rollback state:
-   - `scripts/workflow-lint.sh`
-   - `scripts/workflow-test.sh`
-   - `scripts/workflow-pack.sh --all`
-4. Publish known-good artifact set and post operator notice:
-   - Explain that `google-search` is temporarily disabled.
-   - Provide ETA/workaround and support contact path.
+1. Reinstall the previous known-good `.alfredworkflow` release (or disable `google-search` in Alfred).
+2. If a source regression remains, revert the offending commit(s) under `workflows/google-search/` and
+   `crates/brave-cli/`, then revalidate and repack:
+   - `scripts/workflow-lint.sh --id google-search`
+   - `scripts/workflow-test.sh --id google-search`
+   - `scripts/workflow-pack.sh --id google-search --install`

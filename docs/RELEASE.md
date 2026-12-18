@@ -1,121 +1,83 @@
-# Release
+# Release Guide
 
-## Version source of truth
+Versioning, GitHub Releases, standalone CLI tarballs, crates.io publishing, and compliance assets.
 
-- Workflow package versions live in `workflows/<id>/workflow.toml`.
-- Rust crate versions are workspace-driven via `Cargo.toml` (`[workspace.package].version`).
-- Release tag input (`vX.Y.Z`) is treated as the source for both (`X.Y.Z`).
+## Versioning
 
-When using `.agents/skills/project-release-workflow/scripts/project-release-workflow.sh`, the script will:
+- Workflow versions live in `workflows/<id>/workflow.toml`.
+- Rust crate versions inherit `[workspace.package].version` from root `Cargo.toml`.
+- Release tags (`vX.Y.Z`) match both (`X.Y.Z`).
 
-1. Sync explicit `version = "..."` entries in tracked `Cargo.toml` files.
-2. Sync tracked `workflows/*/workflow.toml` versions (excluding `_template`).
-3. Refresh tracked `Cargo.lock` workspace package versions (when present).
-4. Commit/push version bumps (when needed), then create/push the release tag.
+Using `.agents/skills/project-release-workflow/scripts/project-release-workflow.sh` syncs explicit versions in tracked
+`Cargo.toml` files and `workflows/*/workflow.toml` (excluding `_template`), refreshes `Cargo.lock`, commits/pushes
+version bumps when needed, and creates/pushes the release tag.
 
 ## Local release dry run
 
-1. `scripts/workflow-lint.sh`
-2. `scripts/workflow-test.sh`
-3. `scripts/workflow-pack.sh --all`
+```bash
+scripts/workflow-lint.sh
+scripts/workflow-test.sh
+scripts/workflow-pack.sh --all
+```
 
-Artifacts are written to `dist/<workflow-id>/<version>/`.
+Packaged workflows are written to `dist/<workflow-id>/<version>/`.
 
-## Rust crate publishing (crates.io)
+## Crates.io publishing
 
-1. Dry-run publish checks for all crates from `release/crates-io-publish-order.txt`:
-   - `scripts/publish-crates.sh --dry-run`
-2. Dry-run publish checks for a single crate:
-   - `scripts/publish-crates.sh --dry-run --crates "<crate-name>"`
-3. Publish all crates in dependency order:
-   - `CARGO_REGISTRY_TOKEN=... scripts/publish-crates.sh --publish`
-4. Publish a subset:
-   - `scripts/publish-crates.sh --publish --crates "nils-alfred-core nils-workflow-common"`
+Publish order is tracked in [release/crates-io-publish-order.txt](../release/crates-io-publish-order.txt).
 
-## Documentation freshness checks (before tag)
+- Dry-run all crates: `scripts/publish-crates.sh --dry-run`
+- Dry-run one crate: `scripts/publish-crates.sh --dry-run --crates "<crate-name>"`
+- Publish all crates in dependency order: `CARGO_REGISTRY_TOKEN=... scripts/publish-crates.sh --publish`
+- Publish a subset: `scripts/publish-crates.sh --publish --crates "nils-alfred-core nils-workflow-common"`
 
-1. For CLI contract changes, refresh canonical specs:
-   - `docs/specs/cli-shared-runtime-contract.md`
-   - `docs/specs/cli-json-envelope-v1.md`
-   - `docs/specs/cli-error-code-registry.md`
-2. For native Google CLI scope changes, rerun validation commands documented in:
-   - `crates/google-cli/README.md`
-3. For workflow behavior changes, rerun validation commands documented in:
-   - `workflows/<workflow-id>/README.md`
+## GitHub Release workflow (`.github/workflows/release.yml`)
 
-## CI release
+Pushing a `v*` tag triggers `.github/workflows/release.yml`. The tagged commit must already have a green `validate` CI
+check on `main` (`verify_ci` job).
 
-Tag push (`v*`) triggers `.github/workflows/release.yml`.
+The workflow publishes two asset groups to the same GitHub Release:
 
-The workflow now publishes two release surfaces on the same GitHub Release:
-
-- Alfred workflow assets:
-  - built `.alfredworkflow` files
+- **Alfred workflows** (`package_workflows` on `macos-14`):
+  - per-workflow `.alfredworkflow` packages
   - `workflows-vX.Y.Z.zip`
   - `workflow-clear-quarantine-standalone.sh`
-  - third-party compliance artifacts and checksums
-- Standalone CLI bundle assets:
-  - `nils-alfred-cli-vX.Y.Z-<target>.tar.gz`
-  - `nils-alfred-cli-vX.Y.Z-<target>.tar.gz.sha256`
+  - [THIRD_PARTY_LICENSES.md](../THIRD_PARTY_LICENSES.md), [THIRD_PARTY_NOTICES.md](../THIRD_PARTY_NOTICES.md), and
+    their `.sha256` checksums
+- **Standalone CLI tarballs** (`build_cli` across 4 targets):
+  - `nils-alfred-cli-vX.Y.Z-<target>.tar.gz` and `.sha256`
+  - Targets: `x86_64-unknown-linux-gnu`, `aarch64-unknown-linux-gnu`, `x86_64-apple-darwin`, `aarch64-apple-darwin`
 
-Standalone CLI targets match the `nils-cli` binary release flow:
-
-- `x86_64-unknown-linux-gnu`
-- `aarch64-unknown-linux-gnu`
-- `x86_64-apple-darwin`
-- `aarch64-apple-darwin`
-
-After the GitHub Release is published, release CI dispatches
-`nils-alfred-cli-release` to `sympoies/homebrew-tap`. The tap workflow updates
-the `nils-alfred-cli` formula, validates it on macOS and Linux, commits the
-formula through the GitHub Contents API, and creates a tap-side
-`nils-alfred-cli-vX.Y.Z` release.
-
-The release workflow requires the tagged commit to have a green `validate` CI
-check before packaging starts. Tag from a commit that has already passed CI on
-`main`.
+After publishing the GitHub Release, `dispatch_homebrew_tap` sends a `nils-alfred-cli-release` repository dispatch to
+`sympoies/homebrew-tap` (using `HOMEBREW_TAP_DISPATCH_TOKEN`) to update and validate the `nils-alfred-cli` formula.
 
 ## Standalone CLI bundle
 
-The bundle manifest is [release/standalone-cli-bins.txt](../release/standalone-cli-bins.txt).
-It is the source of truth for release packaging, tarball audits, and CI build
-selection.
+The manifest [release/standalone-cli-bins.txt](../release/standalone-cli-bins.txt) is the source of truth for CI builds,
+tarball packaging, and tarball audits.
 
-Current bundled binaries:
+### Included binaries (13)
 
-- `bangumi-cli`
-- `bilibili-cli`
-- `epoch-cli`
-- `google-cli`
-- `market-cli`
-- `quote-cli`
-- `randomer-cli`
-- `steam-cli`
-- `timezone-cli`
-- `weather-cli`
-- `wiki-cli`
-- `workflow-cli`
-- `workflow-readme-cli`
+`bangumi-cli`, `bilibili-cli`, `epoch-cli`, `google-cli`, `market-cli`, `quote-cli`, `randomer-cli`, `steam-cli`,
+`timezone-cli`, `weather-cli`, `wiki-cli`, `workflow-cli`, `workflow-readme-cli`.
 
-Excluded from the standalone bundle for now:
+### Excluded binaries (4)
 
-- `brave-cli`: requires a Brave API key and is still legacy Alfred JSON-first.
-- `spotify-cli`: requires Spotify credentials and is still legacy Alfred JSON-first.
-- `youtube-cli`: requires a YouTube API key and is still legacy Alfred JSON-first.
-- `cambridge-cli`: requires the external Node/Playwright scraper runtime.
+- `brave-cli`, `spotify-cli`, `youtube-cli`: require third-party API keys and expose Alfred/service JSON output only
+  (no terminal `human` mode yet).
+- `cambridge-cli`: depends on the external Node/Playwright scraper runtime.
 
-`google-cli` was previously excluded for the same Turso/simsimd reason, but that no longer describes its dependency
-tree: `cargo tree -p nils-google-cli` has no Turso, simsimd, or libsql edge, and `keyring` 4.x resolves to
-`apple-native-keyring-store`, `windows-native-keyring-store`, and the pure-Rust `zbus-secret-service-keyring-store`.
-Requiring OAuth login before use is explicitly allowed by the manifest's own inclusion rule.
+### Local tarball validation
 
-To validate the bundle packaging locally without building release binaries:
+Validate packaging logic without building release binaries:
 
-1. `bash scripts/tests/standalone_cli_release_tarball.test.sh`
-2. `bash scripts/ci/release-standalone-cli-tarball-audit.sh --tag v9.9.9 --target x86_64-unknown-linux-gnu --dist-dir <test-dist-dir>`
+```bash
+bash scripts/tests/standalone_cli_release_tarball.test.sh
+bash scripts/ci/release-standalone-cli-tarball-audit.sh \
+  --tag v9.9.9 --target x86_64-unknown-linux-gnu --dist-dir <test-dist-dir>
+```
 
-To build a real local tarball for the current host target, first build the
-manifest binaries, then run the package script. Example:
+Build and package a real local tarball for the current host target:
 
 ```bash
 bins=()
@@ -127,44 +89,38 @@ for bin in "${bins[@]}"; do
   args+=(--bin "$bin")
 done
 cargo build "${args[@]}"
-bash scripts/ci/build-standalone-cli-release-tarball.sh --tag v0.0.0-test --target "$(rustc -vV | awk '/host:/ { print $2 }')"
+bash scripts/ci/build-standalone-cli-release-tarball.sh \
+  --tag v0.0.0-test --target "$(rustc -vV | awk '/host:/ { print $2 }')"
 ```
 
-## Third-party artifacts release assets
+## Third-party compliance assets
 
-Release uploads include third-party compliance artifacts under `dist/release-bundles/`:
-
-- [THIRD_PARTY_LICENSES.md](../THIRD_PARTY_LICENSES.md)
-- `THIRD_PARTY_LICENSES.md.sha256`
-- [THIRD_PARTY_NOTICES.md](../THIRD_PARTY_NOTICES.md)
-- `THIRD_PARTY_NOTICES.md.sha256`
-
-Before upload, release CI runs:
-
-1. `bash scripts/generate-third-party-artifacts.sh --write`
-2. `bash scripts/generate-third-party-artifacts.sh --check`
-3. `bash scripts/ci/release-bundle-third-party-audit.sh --tag <tag> --dist-dir dist/release-bundles`
-
-To validate locally after packaging:
+Release CI (`scripts/ci/ci-run-gates.sh release-package --tag <tag>`) runs:
 
 1. `bash scripts/generate-third-party-artifacts.sh --write`
 2. `bash scripts/generate-third-party-artifacts.sh --check`
 3. `bash scripts/workflow-pack.sh --all`
-4. `bash scripts/ci/release-bundle-third-party-audit.sh --tag v0.0.0-test --dist-dir dist/release-bundles`
+4. `bash scripts/ci/build-release-bundle.sh --tag <tag>`
+5. `bash scripts/ci/release-bundle-third-party-audit.sh --tag <tag> --dist-dir dist/release-bundles`
 
-## Third-party artifacts gate remediation
+To validate the same bundle locally:
 
-If release-time checks fail on third-party artifact freshness or audit gate commands, run:
+```bash
+bash scripts/generate-third-party-artifacts.sh --write
+bash scripts/generate-third-party-artifacts.sh --check
+bash scripts/workflow-pack.sh --all
+bash scripts/ci/build-release-bundle.sh --tag v0.0.0-test
+bash scripts/ci/release-bundle-third-party-audit.sh --tag v0.0.0-test --dist-dir dist/release-bundles
+```
 
-1. Regenerate and verify:
-   - `bash scripts/generate-third-party-artifacts.sh --write`
-   - `bash scripts/generate-third-party-artifacts.sh --check`
-2. Re-run strict audit gate:
-   - `bash scripts/ci/third-party-artifacts-audit.sh --strict`
-3. Re-run release bundle audit gate:
-   - `bash scripts/ci/release-bundle-third-party-audit.sh --tag <tag> --dist-dir dist/release-bundles`
-4. Retry release flow after the checks pass.
+### Third-party artifacts gate remediation
 
-For detailed troubleshooting (including crates.io lookup failures), use:
+If release checks fail on artifact freshness or bundle verification:
 
-- [TROUBLESHOOTING.md](../TROUBLESHOOTING.md) -> `Third-party artifacts route`
+1. `bash scripts/generate-third-party-artifacts.sh --write`
+2. `bash scripts/generate-third-party-artifacts.sh --check`
+3. `bash scripts/ci/third-party-artifacts-audit.sh --strict`
+4. `bash scripts/ci/release-bundle-third-party-audit.sh --tag <tag> --dist-dir dist/release-bundles`
+
+For GitHub Releases metadata lookup failures and recovery details, see
+[TROUBLESHOOTING.md](../TROUBLESHOOTING.md) (`Third-party artifacts route`).

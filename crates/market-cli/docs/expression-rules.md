@@ -4,8 +4,7 @@
 
 ## Purpose
 
-Define the input and calculation rules for Alfred FX/crypto expressions. This document is the implementation and testing
-contract for the upcoming workflow.
+Define the input and calculation rules for Alfred FX/crypto expressions in the `market-expression` workflow.
 
 ## Operators and Syntax
 

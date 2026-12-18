@@ -6,7 +6,7 @@ CLI backend for the `quote-feed` workflow.
 
 | Command | Options | Description |
 | --- | --- | --- |
-| `quote-cli feed` | `--query <QUERY>` | Build quote feed items and print Alfred Script Filter JSON. |
+| `quote-cli feed` | `[--query <QUERY>] [--output <alfred-json\|json>]` | Build quote feed items (`--query` defaults to `""`) and print Alfred Script Filter JSON or v1 envelope JSON. |
 
 ## Environment Variables
 
@@ -14,15 +14,16 @@ CLI backend for the `quote-feed` workflow.
 
 ## Output Contract
 
-- `stdout`: Alfred Script Filter JSON payload.
-- `stderr`: user/runtime error text.
+- `--output <alfred-json|json>` (default: `alfred-json`):
+  - `alfred-json`: prints Alfred Script Filter JSON to `stdout`; writes user/runtime errors to `stderr`.
+  - `json`: writes `cli-envelope@v1` JSON to `stdout` (`NILS_QUOTE_001` / `NILS_QUOTE_002` on error).
 - Exit codes: `0` success, `1` runtime/storage/network error, `2` user/config error.
 
 ## Standards Status
 
 - README/command docs: compliant.
-- JSON service envelope (`schema_version/command/ok`): not yet migrated.
-- Default human-readable mode: not yet migrated (legacy JSON-first workflow contract).
+- JSON service envelope (`cli-envelope@v1`, `schema_version/command/ok`): implemented via `--output json`.
+- Human-readable mode: not implemented (workflow JSON-first contract).
 
 ## Documentation
 

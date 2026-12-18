@@ -14,7 +14,7 @@ Cross-references:
   [`docs/specs/steam-search-workflow-contract.md`](../../../docs/specs/steam-search-workflow-contract.md)
 - Shared runtime + envelope: [`docs/specs/cli-shared-runtime-contract.md`](../../../docs/specs/cli-shared-runtime-contract.md)
 - JSON envelope shape: [`docs/specs/cli-json-envelope-v1.md`](../../../docs/specs/cli-json-envelope-v1.md)
-- Reserved error-code prefix (future allocation): [`docs/specs/cli-error-code-registry.md`](../../../docs/specs/cli-error-code-registry.md)
+- Reserved error-code prefix (`NILS_STEAM_001` user/config, `NILS_STEAM_002` runtime): [`docs/specs/cli-error-code-registry.md`](../../../docs/specs/cli-error-code-registry.md)
 
 ## Keyword and Query Handling
 
@@ -198,15 +198,15 @@ Rules:
 
 ## Error Mapping
 
-- User/config/input errors:
+- User/config/input errors (`NILS_STEAM_001`):
   - Exit code `2`.
-  - Alfred mode: `stderr` line prefixed with `error:`.
-  - Service JSON mode: `{"schema_version":"v1","command":"search","ok":false,...}`.
-- Runtime/API errors:
+  - Alfred mode (`--output alfred-json`): `stderr` line prefixed with `error:`.
+  - Service JSON mode (`--output json`): `{"schema_version":"cli-envelope@v1","command":"steam.search","ok":false,...}`.
+- Runtime/API errors (`NILS_STEAM_002`):
   - Exit code `1`.
   - Same output-channel contract as above by mode.
 
 ## Output Modes
 
-- `--mode alfred` (default): outputs Alfred Script Filter JSON directly.
-- `--mode service-json`: wraps success/error into `schema_version=v1` service envelope.
+- `--output alfred-json` (default): outputs Alfred Script Filter JSON directly.
+- `--output json`: wraps success/error into a `cli-envelope@v1` service envelope.

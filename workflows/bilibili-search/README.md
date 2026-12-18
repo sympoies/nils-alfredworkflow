@@ -35,7 +35,7 @@ Set these via Alfred's "Configure Workflow..." UI:
 
 | Keyword      | Behavior                                                             |
 | ------------ | -------------------------------------------------------------------- |
-| `bl <query>` | Search and list bilibili suggestions, then open selected search URL. |
+| `bl <query>`, `bilibili <query>` | Search and list bilibili suggestions, then open selected search URL. |
 
 ## Advanced Runtime Parameters
 

@@ -29,8 +29,8 @@ Set these via Alfred's "Configure Workflow..." UI:
 
 | Keyword              | Behavior                                                                                                        |
 | -------------------- | --------------------------------------------------------------------------------------------------------------- |
-| `tz <timezone-list>` | Show current time for provided IANA timezone list in the same order as input.                                   |
-| `tz`                 | Use `MULTI_TZ_ZONES`; if empty, fallback chain starts from `MULTI_TZ_LOCAL_OVERRIDE` (default `Europe/London`). |
+| `tz <timezone-list>`, `timezone <timezone-list>` | Show current time for provided IANA timezone list in the same order as input. |
+| `tz`, `timezone` | Use `MULTI_TZ_ZONES`; if empty, fallback chain starts from `MULTI_TZ_LOCAL_OVERRIDE` (default `Europe/London`). |
 
 ## Local Timezone Fallback Chain
 

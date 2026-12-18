@@ -38,7 +38,7 @@ Set these via Alfred's "Configure Workflow..." UI:
 
 | Keyword      | Behavior                                                    |
 | ------------ | ----------------------------------------------------------- |
-| `wk <query>` | Search and list Wikipedia articles, then open selected URL. |
+| `wk <query>`, `wiki <query>` | Search and list Wikipedia articles, then open selected URL. |
 
 ## Advanced Runtime Parameters
 

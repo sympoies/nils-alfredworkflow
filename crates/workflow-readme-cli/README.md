@@ -34,17 +34,6 @@ cargo run -p nils-workflow-readme-cli -- convert \
   --output json
 ```
 
-Legacy compatibility flag (equivalent to `--output json`):
-
-```bash
-cargo run -p nils-workflow-readme-cli -- convert \
-  --workflow-root workflows/codex-cli \
-  --readme-source README.md \
-  --stage-dir build/workflows/codex-cli/pkg \
-  --plist build/workflows/codex-cli/pkg/info.plist \
-  --json
-```
-
 Behavior summary:
 
 - Reads full README content.
@@ -65,7 +54,7 @@ Behavior summary:
 - Human mode (`--output human`, default):
   - `stdout`: single-line progress summary (`converted ... bytes, copied ... local image asset(s)`).
   - `stderr`: `error[<code>]: <message>` on failure.
-- JSON mode (`--output json` or `--json`):
+- JSON mode (`--output json`):
   - `stdout`: JSON envelope (`schema_version/command/ok`) for both success and failure.
   - `stderr`: unused for structured command errors.
 - Exit code mapping:
@@ -75,12 +64,10 @@ Behavior summary:
 
 ## Troubleshooting
 
-- `error[user.readme_not_found]`: ensure `--readme-source` exists under `--workflow-root`.
-- `error[user.remote_image_not_allowed]`: replace image URL with a local relative path and include the file in the
-  workflow root.
-- `error[user.plist_readme_key_missing]`: ensure plist contains `<key>readme</key>` followed by a
-  `<string>...</string>`.
-- `error[runtime.copy_failed]`: verify write permissions for `--stage-dir`.
+- `error[NILS_WORKFLOW_README_003]`: ensure `--readme-source` exists under `--workflow-root`.
+- `error[NILS_WORKFLOW_README_005]`: replace remote image URL with a local relative path inside the workflow root.
+- `error[NILS_WORKFLOW_README_008]`: ensure plist contains `<key>readme</key>` followed by a `<string>...</string>`.
+- `error[NILS_WORKFLOW_README_012]`: check the reported image paths, source readability, destination permissions, and free space.
 
 ## Standards Status
 

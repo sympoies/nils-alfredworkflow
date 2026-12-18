@@ -11,7 +11,7 @@ Expression and Weather workflows read it as consumers only. Workflows never
 write the file, never manage the owner's credentials, and never treat a query
 as a preference change.
 
-The loader is `nils_workflow_common::preference_projection`
+The loader is `workflow_common::preference_projection`
 (`load_preference_projection`). Workflow-specific mapping stays in the
 consuming CLI crates (`market-cli favorites`, `weather-cli default-locations`).
 

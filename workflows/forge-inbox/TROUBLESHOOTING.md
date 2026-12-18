@@ -2,7 +2,7 @@
 
 Reference: [ALFRED_WORKFLOW_DEVELOPMENT.md](../../ALFRED_WORKFLOW_DEVELOPMENT.md)
 
-## Quick Operator Checks
+## Quick operator checks
 
 Run from the repository root.
 
@@ -12,11 +12,11 @@ ls -l \
   workflows/forge-inbox/scripts/action_open.sh
 
 command -v forge-cli || true
-forge-cli inbox status --gitlab-host gitlab.gamania.com
+forge-cli inbox status --gitlab-host gitlab.example.com
 
-FORGE_INBOX_GITLAB_HOST=gitlab.gamania.com \
+FORGE_INBOX_GITLAB_HOST=gitlab.example.com \
 FORGE_INBOX_GITLAB_VPN=required \
-FORGE_INBOX_GITLAB_VPN_CHECK=tcp:gitlab.gamania.com:443 \
+FORGE_INBOX_GITLAB_VPN_CHECK=tcp:gitlab.example.com:443 \
 FORGE_INBOX_GITLAB_VPN_CHECK_TIMEOUT=5s \
   bash workflows/forge-inbox/scripts/script_filter.sh "all all" |
   jq -e '.items | type == "array"'
@@ -27,7 +27,7 @@ rg -n "workflow_helper_loader|wfhl_source_helper" \
 rg -n "workflow_smoke_helpers" workflows/forge-inbox/tests/smoke.sh
 ```
 
-## Common Failures And Actions
+## Common failures and actions
 
 | Symptom | Likely cause | Action |
 | --- | --- | --- |
@@ -51,7 +51,7 @@ bash scripts/docs-placement-audit.sh --strict
 bash scripts/ci/markdownlint-audit.sh --strict
 ```
 
-## Rollback Guidance
+## Rollback guidance
 
 1. Re-install a previous known-good package from `dist/forge-inbox/` if one
    exists.

@@ -31,8 +31,8 @@ This means:
 - Local Alfred-exported workflows under
   `~/Library/Application Support/Alfred/Alfred.alfredpreferences/workflows/*/info.plist` use the same key family
   (`queuedelaycustom`, `queuedelaymode`, `queuedelayimmediatelyinitially`) with integer delay values (`1`, `2`, `3`).
-- Repository target templates currently use `queuedelaycustom=3` and `queuedelayimmediatelyinitially=true`; this policy
-  standardizes them to 1-second delay + no immediate first run.
+- All managed target templates in `docs/specs/script-filter-input-policy.json` are standardized on `queuedelaycustom=1`,
+  `queuedelaymode=0`, and `queuedelayimmediatelyinitially=false`.
 
 ## Target Scope
 

@@ -42,7 +42,7 @@ Set these via Alfred's "Configure Workflow..." UI:
 
 | Keyword               | Behavior                                                      |
 | --------------------- | ------------------------------------------------------------- |
-| `bgm <query>`         | Search in default `all` mode and list Bangumi subjects.       |
+| `bgm <query>`, `bangumi <query>` | Search in default `all` mode and list Bangumi subjects. |
 | `bgmb <query>`        | Search Bangumi `book` subjects only.                          |
 | `bgma <query>`        | Search Bangumi `anime` subjects only.                         |
 | `bgmm <query>`        | Search Bangumi `music` subjects only.                         |

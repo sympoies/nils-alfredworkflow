@@ -6,9 +6,9 @@ CLI backend for the `randomer` workflow.
 
 | Command | Options | Description |
 | --- | --- | --- |
-| `randomer-cli list-formats` | `--query <QUERY>` | List supported formats as Alfred menu items. |
-| `randomer-cli list-types` | `--query <QUERY>` | List type keys for selector flow in `rrv` mode. |
-| `randomer-cli generate` | `--format <FORMAT> [--count <COUNT>]` | Generate values for a specific format. |
+| `randomer-cli list-formats` | `[--query <QUERY>] [--output <alfred-json\|json>]` | List supported formats as Alfred menu items. |
+| `randomer-cli list-types` | `[--query <QUERY>] [--output <alfred-json\|json>]` | List type keys for selector flow in `rrv` mode. |
+| `randomer-cli generate` | `--format <FORMAT> [--count <COUNT>] [--output <alfred-json\|json>]` | Generate values for a specific format. |
 
 ## Environment Variables
 
@@ -16,19 +16,21 @@ CLI backend for the `randomer` workflow.
 
 ## Output Contract
 
-- `stdout`: Alfred Script Filter JSON payload.
-- `stderr`: user/runtime error text.
+- `--output <alfred-json|json>` (default: `alfred-json`):
+  - `alfred-json`: writes Alfred Script Filter JSON to `stdout`; writes errors to `stderr`.
+  - `json`: writes `cli-envelope@v1` JSON to `stdout` (`NILS_RANDOMER_001` / `NILS_RANDOMER_002` on error).
 - Exit codes: `0` success, `1` runtime error, `2` user/input error.
 
 ## Standards Status
 
 - README/command docs: compliant.
-- JSON service envelope (`schema_version/command/ok`): not yet migrated.
-- Default human-readable mode: not yet migrated (legacy JSON-first workflow contract).
+- JSON service envelope (`cli-envelope@v1`, `schema_version/command/ok`): implemented via `--output json`.
+- Human-readable mode: not implemented (workflow JSON-first contract).
 
 ## Documentation
 
 - [`docs/README.md`](docs/README.md)
+- [`docs/workflow-contract.md`](docs/workflow-contract.md)
 
 ## Validation
 

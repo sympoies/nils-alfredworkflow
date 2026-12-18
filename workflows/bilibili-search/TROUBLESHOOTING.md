@@ -20,7 +20,7 @@ Reference: [ALFRED_WORKFLOW_DEVELOPMENT.md](../../ALFRED_WORKFLOW_DEVELOPMENT.md
 | Symptom in Alfred                  | Likely cause                                                      | Action                                                            |
 | ---------------------------------- | ----------------------------------------------------------------- | ----------------------------------------------------------------- |
 | `Invalid Bilibili workflow config` | `BILIBILI_MAX_RESULTS` or `BILIBILI_TIMEOUT_MS` value is invalid. | Correct variable values and retry.                                |
-| `Bilibili API unavailable`         | DNS/TLS/network timeout, malformed payload, or upstream `5xx`.    | Check local network and retry; if sustained, pause rollout.       |
+| `Bilibili API unavailable`         | DNS/TLS/network timeout, malformed payload, or upstream `5xx`.    | Check local network and retry.                                    |
 | `No suggestions found`             | Query has no suggest rows.                                        | Press Enter on direct-search fallback row or use a broader query. |
 | `Keep typing (2+ chars)`           | Query is shorter than minimum length (`<2`).                      | Continue typing until at least 2 characters.                      |
 
@@ -34,17 +34,9 @@ Run these checks after any runtime/config change:
 
 ## Rollback guidance
 
-Use this when API failures are sustained or workflow usability drops sharply.
-
-1. Stop rollout of new `bilibili-search` artifacts.
-2. Revert bilibili-search changeset(s), including:
-   - `workflows/bilibili-search/`
-   - `crates/bilibili-cli/`
-   - workspace membership in `Cargo.toml`
-   - docs updates tied to rollout (`workflows/bilibili-search/README.md`,
-     `workflows/bilibili-search/TROUBLESHOOTING.md`, and `ALFRED_WORKFLOW_DEVELOPMENT.md` if changed)
-3. Rebuild and validate rollback state:
-   - `scripts/workflow-lint.sh`
-   - `scripts/workflow-test.sh`
-   - `scripts/workflow-pack.sh --all`
-4. Publish known-good artifact set and note temporary workaround.
+1. Reinstall the previous known-good `.alfredworkflow` release (or disable `bilibili-search` in Alfred).
+2. If a source regression remains, revert the offending commit(s) under `workflows/bilibili-search/` and
+   `crates/bilibili-cli/`, then revalidate and repack:
+   - `scripts/workflow-lint.sh --id bilibili-search`
+   - `scripts/workflow-test.sh --id bilibili-search`
+   - `scripts/workflow-pack.sh --id bilibili-search --install`

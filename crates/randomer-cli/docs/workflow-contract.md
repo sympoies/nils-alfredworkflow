@@ -9,7 +9,7 @@ Cross-references:
 
 - Shared runtime + envelope: [`docs/specs/cli-shared-runtime-contract.md`](../../../docs/specs/cli-shared-runtime-contract.md)
 - JSON envelope shape: [`docs/specs/cli-json-envelope-v1.md`](../../../docs/specs/cli-json-envelope-v1.md)
-- Reserved error-code prefix `NILS_RANDOMER_*`: [`docs/specs/cli-error-code-registry.md`](../../../docs/specs/cli-error-code-registry.md)
+- Error-code prefix `NILS_RANDOMER_*`: [`docs/specs/cli-error-code-registry.md`](../../../docs/specs/cli-error-code-registry.md)
 
 This contract is the source of truth for keyword routing, supported format invariants, Alfred item
 shape, copy behavior, and error handling.
@@ -20,9 +20,9 @@ Workflow entrypoints:
 
 | Keyword | Script | CLI command path | Primary behavior |
 | --- | --- | --- | --- |
-| `rr` | `workflows/randomer/scripts/script_filter.sh` | `randomer-cli list-formats --query <query> --mode alfred` | Show sample values per format. |
-| `rrv` | `workflows/randomer/scripts/script_filter_types.sh` | `randomer-cli list-types --query <query> --mode alfred` | Show type keys for selector flow. |
-| `rrvv` | `workflows/randomer/scripts/script_filter_expand.sh` | `randomer-cli generate --format <format> --count 10 --mode alfred` | Expand one format into 10 values. |
+| `rr` | `workflows/randomer/scripts/script_filter.sh` | `randomer-cli list-formats --query <query> --output alfred-json` | Show sample values per format. |
+| `rrv` | `workflows/randomer/scripts/script_filter_types.sh` | `randomer-cli list-types --query <query> --output alfred-json` | Show type keys for selector flow. |
+| `rrvv` | `workflows/randomer/scripts/script_filter_expand.sh` | `randomer-cli generate --format <format> --count 10 --output alfred-json` | Expand one format into 10 values. |
 
 Query and routing rules:
 
@@ -144,16 +144,16 @@ Workflow error fallback contract (wrapper scripts):
 
 Commands:
 
-- `randomer-cli list-formats [--query <QUERY>] [--mode <alfred|service-json>]`
-- `randomer-cli list-types [--query <QUERY>] [--mode <alfred|service-json>]`
-- `randomer-cli generate --format <FORMAT> [--count <COUNT>] [--mode <alfred|service-json>]`
+- `randomer-cli list-formats [--query <QUERY>] [--output <alfred-json|json>]`
+- `randomer-cli list-types [--query <QUERY>] [--output <alfred-json|json>]`
+- `randomer-cli generate --format <FORMAT> [--count <COUNT>] [--output <alfred-json|json>]`
 
-Mode behavior:
+Output mode behavior:
 
-- `alfred` (default): prints Alfred payload (`{"items":[...]}`) only.
-- `service-json`: wraps output in v1 envelope:
-  - success: `{"schema_version":"v1","command":"...","ok":true,"result":...,"error":null}`
-  - failure: `{"schema_version":"v1","command":"...","ok":false,"result":null,"error":...}`
+- `alfred-json` (default): prints Alfred payload (`{"items":[...]}`) only.
+- `json`: wraps output in the v1 envelope (`cli-envelope@v1`, single payload branch):
+  - success: `{"schema_version":"cli-envelope@v1","command":"...","ok":true,"result":...}`
+  - failure: `{"schema_version":"cli-envelope@v1","command":"...","ok":false,"error":...}`
 
 Exit codes:
 

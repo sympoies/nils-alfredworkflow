@@ -7,18 +7,18 @@ No-token weather CLI for the Alfred weather workflow.
 - `weather-cli today`
   - Location input: repeated `--city <CITY>` for single-city or batch city mode,
     or `--lat <LAT> --lon <LON>`
-  - Output: `--output <human|json|alfred-json>` or `--json`
+  - Output: `--output <human|json|alfred-json>` (default: `human`)
   - Labels: `--lang <en|zh>`
   - Description: current-day daily forecast
 - `weather-cli week`
   - Location input: repeated `--city <CITY>` for single-city or batch city mode,
     or `--lat <LAT> --lon <LON>`
-  - Output: `--output <human|json|alfred-json>` or `--json`
+  - Output: `--output <human|json|alfred-json>` (default: `human`)
   - Labels: `--lang <en|zh>`
   - Description: 7-day daily forecast
 - `weather-cli hourly`
   - Location input: single `--city <CITY>` or `--lat <LAT> --lon <LON>`
-  - Output: `--output <human|json|alfred-json>` or `--json`
+  - Output: `--output <human|json|alfred-json>` (default: `human`)
   - Labels: `--lang <en|zh>`
   - Extras: `--hours <1..48>`
   - Description: hourly forecast from the current local hour (24h default)
@@ -54,10 +54,10 @@ No-token weather CLI for the Alfred weather workflow.
 
 ## Output Contract
 
-- Default mode is human-readable text.
-- `--output json` and `--json` return the shared runtime success envelope:
-  - Success: `{ "schema_version": "v1", "command": "...", "ok": true, "result": ... }`
-  - Error: `{ "schema_version": "v1", "command": "...", "ok": false, "error": ... }`
+- Default mode is human-readable text (`preference-status` defaults to `alfred-json`).
+- `--output json` returns the shared runtime envelope (`cli-envelope@v1`):
+  - Success: `{ "schema_version": "cli-envelope@v1", "command": "...", "ok": true, "result": ... }`
+  - Error: `{ "schema_version": "cli-envelope@v1", "command": "...", "ok": false, "error": ... }`
 - Single-city `result` payloads use the daily or hourly forecast object shape.
 - Repeated `--city` on `today` / `week` returns a batch `result` payload with
   `entries[]`, where each entry contains either `result` or `error`.

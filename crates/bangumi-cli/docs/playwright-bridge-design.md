@@ -143,4 +143,3 @@ Enablement checklist (all required):
 - Confirm scaffold files exist and are test-covered.
 - Confirm workflow troubleshooting explicitly states scraper is disabled by default.
 - Confirm script_filter runtime path has no direct scraper reference.
-- Provide implementation handoff notes for next sprint with owner and acceptance tests.

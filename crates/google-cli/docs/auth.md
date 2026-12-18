@@ -50,13 +50,13 @@ cargo run -p nils-google-cli -- auth credentials set \
 Generate auth URL:
 
 ```bash
-cargo run -p nils-google-cli -- --json auth add you@example.com --remote --step 1
+cargo run -p nils-google-cli -- --output json auth add you@example.com --remote --step 1
 ```
 
 Open `result.authorization_url` in browser, then exchange code:
 
 ```bash
-cargo run -p nils-google-cli -- --json auth add you@example.com \
+cargo run -p nils-google-cli -- --output json auth add you@example.com \
   --remote --step 2 \
   --state "<state>" \
   --code "<code>"
@@ -66,7 +66,7 @@ Or paste the whole redirected address-bar URL on stdin, which keeps the
 one-time code out of the process list and decodes it (`4%2F0A...`):
 
 ```bash
-cargo run -p nils-google-cli -- --json auth add you@example.com \
+cargo run -p nils-google-cli -- --output json auth add you@example.com \
   --remote --step 2 --callback-url-stdin
 ```
 
@@ -76,7 +76,7 @@ carrying `error=` (for example a denied consent) is reported, not exchanged.
 Verify token state:
 
 ```bash
-cargo run -p nils-google-cli -- --json auth status -a you@example.com
+cargo run -p nils-google-cli -- --output json auth status -a you@example.com
 ```
 
 ## Manual mode
@@ -92,13 +92,13 @@ Add another account using the same remote flow.
 Set alias:
 
 ```bash
-cargo run -p nils-google-cli -- --json auth alias set work terry@sympoies.com
+cargo run -p nils-google-cli -- --output json auth alias set work you@example.com
 ```
 
 List aliases:
 
 ```bash
-cargo run -p nils-google-cli -- --json auth alias list
+cargo run -p nils-google-cli -- --output json auth alias list
 ```
 
 ## Default account and removal
@@ -106,7 +106,7 @@ cargo run -p nils-google-cli -- --json auth alias list
 Make a stored account the default that unqualified commands resolve to:
 
 ```bash
-cargo run -p nils-google-cli -- --json auth default work
+cargo run -p nils-google-cli -- --output json auth default work
 ```
 
 `auth remove <email-or-alias>` forgets the local token only; Google still
