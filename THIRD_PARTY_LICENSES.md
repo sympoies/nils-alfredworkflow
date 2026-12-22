@@ -12,14 +12,14 @@ Do not edit manually.
 
 ## Deterministic Provenance
 
-- Data source fingerprint (SHA256): `cfcf5e9cb618ea2e0b2437e898a99e6d1a81db5cd1271a48d5519fc727c8f7a6`
+- Data source fingerprint (SHA256): `3fdb2c14527c2b5db79c199e40925746375465cfdf2045291d528881e435d277`
 - Runtime metadata fingerprint (SHA256): `39f98848b82ffed0457dac201ea6bd35a2d7d51a7c7707435088f46939a05833`
 
 ## Data Sources
 
 | Source | Locator | SHA256 | Notes |
 | --- | --- | --- | --- |
-| Cargo lockfile | `Cargo.lock` | `a8a7a83a2aefe05fc56ed06ec988e8fa29dc9efa0f7abfb07494d9e78cee6640` | `cargo metadata --format-version 1 --locked --filter-platform per supported target` |
+| Cargo lockfile | `Cargo.lock` | `0b4947bca6097762d771134b58e7142715268fdf30f88d85a41ff96c3d1600e5` | `cargo metadata --format-version 1 --locked --filter-platform per supported target` |
 | Node lockfile | `package-lock.json` | `12a1e4ca106103771dc6d17e02a4ad9e289bf1dc1b7fb4b8907bcbdfaab07f55` | `jq package-lock extraction` |
 | Runtime release pin | `scripts/lib/codex_cli_version.sh` | `70709ffcb7f71f25298a4e0c1337b13fd07eaedb8cc435de1a5b633259c59526` | `source for release repository, target, license, and version` |
 | Runtime release metadata | <https://api.github.com/repos/sympoies/nils-cli/releases/tags/v1.21.6> | `39f98848b82ffed0457dac201ea6bd35a2d7d51a7c7707435088f46939a05833` | `curl GitHub Releases API plus jq normalized fields` |
@@ -202,7 +202,7 @@ Do not edit manually.
 | litemap | 0.8.2 | Unicode-3.0 | <https://github.com/unicode-org/icu4x> |
 | log | 0.4.29 | MIT OR Apache-2.0 | <https://github.com/rust-lang/log> |
 | lru-slab | 0.1.2 | MIT OR Apache-2.0 OR Zlib | <https://github.com/Ralith/lru-slab> |
-| mail-builder | 2.0.1 | Apache-2.0 OR MIT | <https://github.com/stalwartlabs/mail-builder> |
+| mail-builder | 2.0.2 | Apache-2.0 OR MIT | <https://github.com/stalwartlabs/mail-builder> |
 | memchr | 2.8.0 | Unlicense OR MIT | <https://github.com/BurntSushi/memchr> |
 | mime | 0.3.17 | MIT OR Apache-2.0 | <https://github.com/hyperium/mime> |
 | mime_guess | 2.0.5 | MIT | <https://github.com/abonander/mime_guess> |

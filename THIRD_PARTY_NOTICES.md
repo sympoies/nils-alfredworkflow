@@ -3,7 +3,7 @@
 This file documents third-party notice-file discovery for Rust crates used by this workspace.
 
 - Data source: `cargo metadata --format-version 1 --locked --filter-platform` union for supported macOS/Linux targets
-- Cargo.lock SHA256: `a8a7a83a2aefe05fc56ed06ec988e8fa29dc9efa0f7abfb07494d9e78cee6640`
+- Cargo.lock SHA256: `0b4947bca6097762d771134b58e7142715268fdf30f88d85a41ff96c3d1600e5`
 - Third-party crates (`source != null`): 298
 
 ## Notice Extraction Policy
@@ -1319,7 +1319,7 @@ This file documents third-party notice-file discovery for Rust crates used by th
   - `LICENSE-MIT`
   - `LICENSE-ZLIB`
 
-### mail-builder 2.0.1
+### mail-builder 2.0.2
 
 - License: `Apache-2.0 OR MIT`
 - Source: `crates.io`
