@@ -1562,11 +1562,9 @@ extract_secret_email_from_file() {
     return 1
   fi
 
-  local email
-  email="$(
-    jq -r '.. | objects | .email? // empty' "$file_path" 2>/dev/null |
-      grep -E -m1 '^[^[:space:]@]+@[^[:space:]@]+\.[^[:space:]@]+$' || true
-  )"
+  local email candidates
+  candidates="$(jq -r '.. | objects | .email? // empty' "$file_path" 2>/dev/null || true)"
+  email="$(grep -E -m1 '^[^[:space:]@]+@[^[:space:]@]+\.[^[:space:]@]+$' <<<"$candidates" || true)"
   [[ -n "$email" ]] || return 1
   printf '%s\n' "$email"
 }
