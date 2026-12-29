@@ -60,10 +60,10 @@ for plist in "${plists[@]}"; do
     reasons+=("has $sf_count script filter(s) but only $hk_count hotkey trigger(s); every script filter needs its own unassigned hotkey")
   fi
   # Hotkeys must ship unassigned so the user can customize them.
-  if grep -A1 "<key>hotkey</key>" "$plist" | grep "<integer>" | grep -qv "<integer>0</integer>"; then
+  if grep -A1 "<key>hotkey</key>" "$plist" | grep "<integer>" | grep -v "<integer>0</integer>" >/dev/null; then
     reasons+=("a hotkey trigger ships pre-assigned; hotkey must be 0 (unassigned)")
   fi
-  if grep -A1 "<key>hotmod</key>" "$plist" | grep "<integer>" | grep -qv "<integer>0</integer>"; then
+  if grep -A1 "<key>hotmod</key>" "$plist" | grep "<integer>" | grep -v "<integer>0</integer>" >/dev/null; then
     reasons+=("a hotkey trigger ships pre-assigned modifiers; hotmod must be 0")
   fi
 

@@ -173,7 +173,7 @@ printf '%s\n' "image-cache" >"$cache_dir_target/sub/sample.txt"
 OPEN_STUB_OUT="$tmp_dir/open-clear-cache-dir.txt" BANGUMI_CACHE_DIR="$cache_dir_target" PATH="$tmp_dir/bin:$PATH" \
   "$workflow_dir/scripts/action_open.sh" "$cache_clear_dir_arg"
 [[ -d "$cache_dir_target" ]] || fail "clear-cache-dir action must keep cache directory path"
-if find "$cache_dir_target" -mindepth 1 -print -quit | grep -q .; then
+if find "$cache_dir_target" -mindepth 1 -print -quit | grep . >/dev/null; then
   fail "clear-cache-dir action must remove contents under BANGUMI_CACHE_DIR"
 fi
 [[ ! -f "$tmp_dir/open-clear-cache-dir.txt" ]] || fail "clear-cache-dir action must not call open"
@@ -186,7 +186,7 @@ printf '%s\n' "image-cache" >"$tilde_cache_dir/sub/sample.txt"
 OPEN_STUB_OUT="$tmp_dir/open-clear-cache-dir-tilde.txt" HOME="$tilde_home" BANGUMI_CACHE_DIR=\~/.cache/bangumi-dir PATH="$tmp_dir/bin:$PATH" \
   "$workflow_dir/scripts/action_open.sh" "$cache_clear_dir_arg"
 [[ -d "$tilde_cache_dir" ]] || fail "clear-cache-dir action must resolve home-prefixed BANGUMI_CACHE_DIR"
-if find "$tilde_cache_dir" -mindepth 1 -print -quit | grep -q .; then
+if find "$tilde_cache_dir" -mindepth 1 -print -quit | grep . >/dev/null; then
   fail "clear-cache-dir action must remove contents under home-prefixed BANGUMI_CACHE_DIR"
 fi
 [[ ! -f "$tmp_dir/open-clear-cache-dir-tilde.txt" ]] || fail "clear-cache-dir action must not call open for home-prefixed cache dir"
