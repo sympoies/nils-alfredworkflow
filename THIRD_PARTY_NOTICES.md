@@ -3,8 +3,8 @@
 This file documents third-party notice-file discovery for Rust crates used by this workspace.
 
 - Data source: `cargo metadata --format-version 1 --locked --filter-platform` union for supported macOS/Linux targets
-- Cargo.lock SHA256: `0b4947bca6097762d771134b58e7142715268fdf30f88d85a41ff96c3d1600e5`
-- Third-party crates (`source != null`): 298
+- Cargo.lock SHA256: `6f4076866f3ca82f251e187527bc1e97174a4189c321d70fe93ac4a826bad003`
+- Third-party crates (`source != null`): 299
 
 ## Notice Extraction Policy
 
@@ -2507,7 +2507,7 @@ This file documents third-party notice-file discovery for Rust crates used by th
   - `LICENSE-APACHE`
   - `LICENSE-MIT`
 
-### zbus 5.15.0
+### zbus 5.19.2
 
 - License: `MIT`
 - Source: `crates.io`
@@ -2524,7 +2524,7 @@ This file documents third-party notice-file discovery for Rust crates used by th
   - `LICENSE-APACHE`
   - `LICENSE-MIT`
 
-### zbus_macros 5.15.0
+### zbus_macros 5.19.2
 
 - License: `MIT`
 - Source: `crates.io`
@@ -2532,7 +2532,15 @@ This file documents third-party notice-file discovery for Rust crates used by th
 - License file references:
   - `LICENSE`
 
-### zbus_names 4.3.2
+### zbus_names 4.3.5
+
+- License: `MIT`
+- Source: `crates.io`
+- Notice files: No explicit NOTICE file discovered.
+- License file references:
+  - `LICENSE`
+
+### zcheapstr 1.4.0
 
 - License: `MIT`
 - Source: `crates.io`
@@ -2607,7 +2615,7 @@ This file documents third-party notice-file discovery for Rust crates used by th
 - License file references:
   - `LICENSE-MIT`
 
-### zvariant 5.11.0
+### zvariant 5.15.2
 
 - License: `MIT`
 - Source: `crates.io`
@@ -2615,7 +2623,7 @@ This file documents third-party notice-file discovery for Rust crates used by th
 - License file references:
   - `LICENSE`
 
-### zvariant_derive 5.11.0
+### zvariant_derive 5.15.1
 
 - License: `MIT`
 - Source: `crates.io`
@@ -2623,7 +2631,7 @@ This file documents third-party notice-file discovery for Rust crates used by th
 - License file references:
   - `LICENSE`
 
-### zvariant_utils 3.3.1
+### zvariant_utils 4.2.1
 
 - License: `MIT`
 - Source: `crates.io`

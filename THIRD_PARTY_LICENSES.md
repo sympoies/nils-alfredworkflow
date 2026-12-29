@@ -12,24 +12,24 @@ Do not edit manually.
 
 ## Deterministic Provenance
 
-- Data source fingerprint (SHA256): `3fdb2c14527c2b5db79c199e40925746375465cfdf2045291d528881e435d277`
+- Data source fingerprint (SHA256): `22e7c69642ad1909f0bd294e883d710cf9aa21441eabe98ceae15c1f3e674305`
 - Runtime metadata fingerprint (SHA256): `39f98848b82ffed0457dac201ea6bd35a2d7d51a7c7707435088f46939a05833`
 
 ## Data Sources
 
 | Source | Locator | SHA256 | Notes |
 | --- | --- | --- | --- |
-| Cargo lockfile | `Cargo.lock` | `0b4947bca6097762d771134b58e7142715268fdf30f88d85a41ff96c3d1600e5` | `cargo metadata --format-version 1 --locked --filter-platform per supported target` |
+| Cargo lockfile | `Cargo.lock` | `6f4076866f3ca82f251e187527bc1e97174a4189c321d70fe93ac4a826bad003` | `cargo metadata --format-version 1 --locked --filter-platform per supported target` |
 | Node lockfile | `package-lock.json` | `12a1e4ca106103771dc6d17e02a4ad9e289bf1dc1b7fb4b8907bcbdfaab07f55` | `jq package-lock extraction` |
 | Runtime release pin | `scripts/lib/codex_cli_version.sh` | `70709ffcb7f71f25298a4e0c1337b13fd07eaedb8cc435de1a5b633259c59526` | `source for release repository, target, license, and version` |
 | Runtime release metadata | <https://api.github.com/repos/sympoies/nils-cli/releases/tags/v1.21.6> | `39f98848b82ffed0457dac201ea6bd35a2d7d51a7c7707435088f46939a05833` | `curl GitHub Releases API plus jq normalized fields` |
 
-## Rust License Summary (298 crates)
+## Rust License Summary (299 crates)
 
 | Count | License Expression |
 | ---: | --- |
 | 164 | MIT OR Apache-2.0 |
-| 50 | MIT |
+| 51 | MIT |
 | 30 | Apache-2.0 OR MIT |
 | 18 | Unicode-3.0 |
 | 7 | MIT/Apache-2.0 |
@@ -337,10 +337,11 @@ Do not edit manually.
 | yoke | 0.8.2 | Unicode-3.0 | <https://github.com/unicode-org/icu4x> |
 | yoke-derive | 0.8.2 | Unicode-3.0 | <https://github.com/unicode-org/icu4x> |
 | yup-oauth2 | 12.1.2 | MIT OR Apache-2.0 | <https://github.com/dermesser/yup-oauth2> |
-| zbus | 5.15.0 | MIT | <https://github.com/z-galaxy/zbus/> |
+| zbus | 5.19.2 | MIT | <https://github.com/z-galaxy/zbus/> |
 | zbus-secret-service-keyring-store | 1.0.0 | MIT OR Apache-2.0 | <https://github.com/open-source-cooperative/zbus-secret-service-keyring-store.git> |
-| zbus_macros | 5.15.0 | MIT | <https://github.com/z-galaxy/zbus/> |
-| zbus_names | 4.3.2 | MIT | <https://github.com/z-galaxy/zbus/> |
+| zbus_macros | 5.19.2 | MIT | <https://github.com/z-galaxy/zbus/> |
+| zbus_names | 4.3.5 | MIT | <https://github.com/z-galaxy/zbus/> |
+| zcheapstr | 1.4.0 | MIT | <https://github.com/z-galaxy/zcheapstr/> |
 | zerocopy | 0.8.48 | BSD-2-Clause OR Apache-2.0 OR MIT | <https://github.com/google/zerocopy> |
 | zerofrom | 0.1.7 | Unicode-3.0 | <https://github.com/unicode-org/icu4x> |
 | zerofrom-derive | 0.1.7 | Unicode-3.0 | <https://github.com/unicode-org/icu4x> |
@@ -349,9 +350,9 @@ Do not edit manually.
 | zerovec | 0.11.6 | Unicode-3.0 | <https://github.com/unicode-org/icu4x> |
 | zerovec-derive | 0.11.3 | Unicode-3.0 | <https://github.com/unicode-org/icu4x> |
 | zmij | 1.0.21 | MIT | <https://github.com/dtolnay/zmij> |
-| zvariant | 5.11.0 | MIT | <https://github.com/z-galaxy/zbus/> |
-| zvariant_derive | 5.11.0 | MIT | <https://github.com/z-galaxy/zbus/> |
-| zvariant_utils | 3.3.1 | MIT | <https://github.com/z-galaxy/zbus/> |
+| zvariant | 5.15.2 | MIT | <https://github.com/z-galaxy/zbus/> |
+| zvariant_derive | 5.15.1 | MIT | <https://github.com/z-galaxy/zbus/> |
+| zvariant_utils | 4.2.1 | MIT | <https://github.com/z-galaxy/zbus/> |
 
 ## Node Packages (11 packages)
 
