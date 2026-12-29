@@ -3,7 +3,7 @@
 This file documents third-party notice-file discovery for Rust crates used by this workspace.
 
 - Data source: `cargo metadata --format-version 1 --locked --filter-platform` union for supported macOS/Linux targets
-- Cargo.lock SHA256: `6f4076866f3ca82f251e187527bc1e97174a4189c321d70fe93ac4a826bad003`
+- Cargo.lock SHA256: `4174c3d58f792d78198ed1f771064180b3d65fa1c2f5901308ff192c9c20bb46`
 - Third-party crates (`source != null`): 299
 
 ## Notice Extraction Policy
@@ -1319,7 +1319,7 @@ This file documents third-party notice-file discovery for Rust crates used by th
   - `LICENSE-MIT`
   - `LICENSE-ZLIB`
 
-### mail-builder 2.0.2
+### mail-builder 2.1.0
 
 - License: `Apache-2.0 OR MIT`
 - Source: `crates.io`
@@ -1353,7 +1353,7 @@ This file documents third-party notice-file discovery for Rust crates used by th
 - License file references:
   - `LICENSE`
 
-### mio 1.2.0
+### mio 1.2.6
 
 - License: `MIT`
 - Source: `crates.io`
@@ -2152,7 +2152,7 @@ This file documents third-party notice-file discovery for Rust crates used by th
   - `LICENSE-APACHE`
   - `LICENSE-MIT`
 
-### thiserror 2.0.21
+### thiserror 2.0.27
 
 - License: `MIT OR Apache-2.0`
 - Source: `crates.io`
@@ -2161,7 +2161,7 @@ This file documents third-party notice-file discovery for Rust crates used by th
   - `LICENSE-APACHE`
   - `LICENSE-MIT`
 
-### thiserror-impl 2.0.21
+### thiserror-impl 2.0.27
 
 - License: `MIT OR Apache-2.0`
 - Source: `crates.io`
@@ -2225,7 +2225,7 @@ This file documents third-party notice-file discovery for Rust crates used by th
   - `LICENSE-MIT.md`
   - `LICENSE-ZLIB.md`
 
-### tokio 1.54.2
+### tokio 1.55.0
 
 - License: `MIT`
 - Source: `crates.io`
@@ -2413,7 +2413,7 @@ This file documents third-party notice-file discovery for Rust crates used by th
   - `LICENSE-APACHE`
   - `LICENSE-MIT`
 
-### uuid 1.29.3
+### uuid 1.30.0
 
 - License: `Apache-2.0 OR MIT`
 - Source: `crates.io`
